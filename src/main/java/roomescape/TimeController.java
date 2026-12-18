@@ -9,15 +9,15 @@ import java.util.List;
 @RestController
 public class TimeController {
 
-    private final TimeDao timeDao;
+    private final TimeService timeService;
 
-    public TimeController(TimeDao timeDao) {
-        this.timeDao = timeDao;
+    public TimeController(TimeService timeService) {
+        this.timeService = timeService;
     }
 
     @GetMapping("/times")
     public List<Time> getTimes() {
-        return timeDao.findAll();
+        return timeService.findAll();
     }
 
     @PostMapping("/times")
@@ -26,8 +26,7 @@ public class TimeController {
             return ResponseEntity.badRequest().build();
         }
 
-        Time time = new Time(null, request.time());
-        Time saved = timeDao.save(time);
+        Time saved = timeService.save(request);
 
         return ResponseEntity
                 .created(URI.create("/times/" + saved.getId()))
@@ -36,12 +35,7 @@ public class TimeController {
 
     @DeleteMapping("/times/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        int deletedRows = timeDao.delete(id);
-
-        if (deletedRows == 0) {
-            throw new NotFoundTimeException();
-        }
-
+        timeService.delete(id);
         return ResponseEntity.noContent().build();
     }
 

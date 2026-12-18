@@ -9,15 +9,15 @@ import java.util.List;
 @RestController
 public class ReservationController {
 
-    private final ReservationDao reservationDao;
+    private final ReservationService reservationService;
 
-    public ReservationController(ReservationDao reservationDao) {
-        this.reservationDao = reservationDao;
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
     }
 
     @GetMapping("/reservations")
     public List<Reservation> getReservations() {
-        return reservationDao.findAll();
+        return reservationService.findAll();
     }
 
     @PostMapping("/reservations")
@@ -28,9 +28,7 @@ public class ReservationController {
             return ResponseEntity.badRequest().build();
         }
 
-        Time time = new Time(request.timeId(), null);
-        Reservation reservation = new Reservation(null, request.name(), request.date(), time);
-        Reservation saved = reservationDao.save(reservation);
+        Reservation saved = reservationService.save(request);
 
         return ResponseEntity
                 .created(URI.create("/reservations/" + saved.getId()))
@@ -39,12 +37,7 @@ public class ReservationController {
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        int deletedRows = reservationDao.delete(id);
-
-        if (deletedRows == 0) {
-            throw new NotFoundReservationException();
-        }
-
+        reservationService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
