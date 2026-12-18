@@ -17,22 +17,34 @@ public class ReservationDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // 6단계: 전체 예약 조회 (SELECT)
+    // 9단계: INNER JOIN으로 예약 + 시간 함께 조회
     public List<Reservation> findAll() {
-        String sql = "SELECT id, name, date, time FROM reservation";
+        String sql = """
+                SELECT
+                    r.id as reservation_id,
+                    r.name,
+                    r.date,
+                    t.id as time_id,
+                    t.time as time_value
+                FROM reservation as r
+                INNER JOIN time as t ON r.time_id = t.id
+                """;
         return jdbcTemplate.query(sql,
                 (rs, rowNum) -> new Reservation(
-                        rs.getLong("id"),
+                        rs.getLong("reservation_id"),
                         rs.getString("name"),
                         rs.getString("date"),
-                        rs.getString("time")
+                        new Time(
+                                rs.getLong("time_id"),
+                                rs.getString("time_value")
+                        )
                 )
         );
     }
 
-    // 7단계: 예약 저장 (INSERT & KeyHolder)
+    // 9단계: time_id로 저장
     public Reservation save(Reservation reservation) {
-        String sql = "INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
@@ -40,7 +52,7 @@ public class ReservationDao {
             PreparedStatement ps = connection.prepareStatement(sql, new String[]{"ID"});
             ps.setString(1, reservation.getName());
             ps.setString(2, reservation.getDate());
-            ps.setString(3, reservation.getTime());
+            ps.setLong(3, reservation.getTime().getId());
             return ps;
         }, keyHolder);
 
@@ -57,7 +69,6 @@ public class ReservationDao {
         );
     }
 
-    // 7단계: 예약 삭제 (DELETE)
     public int delete(Long id) {
         String sql = "DELETE FROM reservation WHERE id = ?";
         return jdbcTemplate.update(sql, id);

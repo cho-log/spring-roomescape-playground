@@ -15,22 +15,21 @@ public class ReservationController {
         this.reservationDao = reservationDao;
     }
 
-    // 6단계: 예약 조회
     @GetMapping("/reservations")
     public List<Reservation> getReservations() {
         return reservationDao.findAll();
     }
 
-    // 7단계: 예약 추가
     @PostMapping("/reservations")
     public ResponseEntity<Reservation> save(@RequestBody ReservationRequest request) {
         if (request.name() == null || request.name().isBlank() ||
                 request.date() == null || request.date().isBlank() ||
-                request.time() == null || request.time().isBlank()) {
+                request.timeId() == null) {
             return ResponseEntity.badRequest().build();
         }
 
-        Reservation reservation = new Reservation(null, request.name(), request.date(), request.time());
+        Time time = new Time(request.timeId(), null);
+        Reservation reservation = new Reservation(null, request.name(), request.date(), time);
         Reservation saved = reservationDao.save(reservation);
 
         return ResponseEntity
@@ -38,7 +37,6 @@ public class ReservationController {
                 .body(saved);
     }
 
-    // 7단계: 예약 삭제
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         int deletedRows = reservationDao.delete(id);

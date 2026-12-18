@@ -13,9 +13,10 @@ public class HomeController {
 
     @GetMapping("/reservation")
     public String reservation() {
-        return "reservation";
+        return "new-reservation";
     }
 
     @GetMapping("/time")
-    public String time() {return "time";}
+    public String time() {
+        return "time";}
 }

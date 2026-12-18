@@ -4,7 +4,7 @@ public record Reservation(
         Long id,
         String name,
         String date,
-        String time
+        Time time
 ) {
     public Reservation() {
         this(null, null, null, null);
@@ -22,7 +22,7 @@ public record Reservation(
         return date;
     }
 
-    public String getTime() {
+    public Time getTime() {
         return time;
     }
 }
