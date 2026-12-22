@@ -161,3 +161,12 @@ CREATE TABLE reservation
 - 기존 메모리 저장에 사용하던 List와 동시성 제어를 위한 synchronized 제거
 - `SimpleJdbcInsert`를 사용해 예약 정보를 저장하고 자동 생성된 ID 반환
 - `JdbcTemplate`의 `update()` 메서드를 사용해 예약 삭제
+
+## 8단계 - 시간 관리 기능
+- `time` 데이터베이스 스키마 생성
+- 시간 추가 API 구현
+  - 성공: `201 Created`
+- 시간 조회 API 구현
+  - 성공: `200 OK`
+- 시간 삭제 API 구현
+  - 성공: `204 No Content`
