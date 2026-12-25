@@ -3,7 +3,6 @@ package roomescape.service;
 import org.springframework.stereotype.Service;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
-import roomescape.exception.PastReservationException;
 import roomescape.exception.TimeNotFoundException;
 import roomescape.repository.ReservationRepository;
 import roomescape.repository.TimeRepository;
@@ -33,20 +32,9 @@ public class ReservationService {
         Time time = timeRepository.findById(timeId)
                                   .orElseThrow(() -> new TimeNotFoundException(timeId));
 
-        Reservation reservation = Reservation.create(name, date, time);
-
-        validateReservationDateTime(date, time);
+        Reservation reservation = Reservation.create(name, date, time, LocalDateTime.now());
 
         return reservationRepository.save(reservation);
-    }
-
-    private void validateReservationDateTime(LocalDate date, Time time) {
-        LocalDateTime reservationDateTime = LocalDateTime.of(date, time.getTime());
-        LocalDateTime now = LocalDateTime.now();
-
-        if (reservationDateTime.isBefore(now)) {
-            throw new PastReservationException(reservationDateTime);
-        }
     }
 
     public void deleteById(Long id) {

@@ -1,8 +1,10 @@
 package roomescape.domain;
 
 import roomescape.exception.InvalidReservationException;
+import roomescape.exception.PastReservationException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Reservation {
     private final Long id;
@@ -37,8 +39,18 @@ public class Reservation {
         }
     }
 
-    public static Reservation create(String name, LocalDate date, Time time) {
-        return new Reservation(null, name, date, time);
+    public static Reservation create(String name, LocalDate date, Time time, LocalDateTime now) {
+        Reservation reservation = new Reservation(null, name, date, time);
+        reservation.validateNotPast(now);
+        return reservation;
+    }
+
+    private void validateNotPast(LocalDateTime now) {
+        LocalDateTime reservationDateTime = LocalDateTime.of(date, time.getTime());
+
+        if (reservationDateTime.isBefore(now)) {
+            throw new PastReservationException(reservationDateTime);
+        }
     }
 
     public static Reservation restore(long id, String name, LocalDate date, Time time) {

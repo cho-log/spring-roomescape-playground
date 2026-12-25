@@ -30,6 +30,8 @@ public class ReservationRepositoryTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    private static final LocalDateTime NOW = LocalDateTime.now();
+
     @Test
     void 존재하지_않는_예약을_삭제하면_예외가_발생한다() {
         assertThatThrownBy(() -> reservationRepository.deleteById(Long.MAX_VALUE))
@@ -46,12 +48,12 @@ public class ReservationRepositoryTest {
         );
 
         reservationRepository.save(
-                Reservation.create("brown", date, time)
+                Reservation.create("brown", date, time, NOW)
         );
 
         assertThatThrownBy(() ->
                     reservationRepository.save(
-                            Reservation.create("brown2", date, time)
+                            Reservation.create("brown2", date, time, NOW)
                     )
         ).isInstanceOf(DuplicateReservationException.class)
          .hasMessage("이미 예약된 시각: " + LocalDateTime.of(date, time.getTime()));
@@ -76,7 +78,8 @@ public class ReservationRepositoryTest {
         Reservation reservation = Reservation.create(
                 "brown",
                 LocalDate.now().plusDays(1),
-                time
+                time,
+                NOW
         );
 
         assertThatThrownBy(() -> reservationRepository.save(reservation))

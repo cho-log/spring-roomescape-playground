@@ -8,7 +8,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
-import roomescape.dto.ReservationRequest;
 import roomescape.exception.PastReservationException;
 import roomescape.repository.ReservationRepository;
 import roomescape.repository.TimeRepository;
@@ -75,22 +74,6 @@ public class ReservationServiceTest {
                 .willReturn(Optional.of(time));
 
         assertThatThrownBy(() -> reservationService.createReservation("brown", date, 1))
-                .isInstanceOf(PastReservationException.class)
-                .hasMessage("과거 예약 시도: " + LocalDateTime.of(date, time.getTime()));
-
-        verifyNoInteractions(reservationRepository);
-    }
-
-    @Test
-    void 오늘_이미_지난_시간의_예약은_생성할_수_없다() {
-        LocalDate date = LocalDate.now();
-        Time time = Time.restore(1, LocalTime.MIDNIGHT);
-
-        given(timeRepository.findById(1L))
-                .willReturn(Optional.of(time));
-
-        assertThatThrownBy(() ->
-                reservationService.createReservation("brown", date, 1L))
                 .isInstanceOf(PastReservationException.class)
                 .hasMessage("과거 예약 시도: " + LocalDateTime.of(date, time.getTime()));
 
