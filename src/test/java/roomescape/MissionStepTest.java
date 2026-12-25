@@ -22,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
-import roomescape.model.Reservation;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
@@ -52,12 +51,13 @@ public class MissionStepTest {
 
     @Test
     void 예약_추가와_삭제() {
+        long timeId = 시간을_추가한다("15:40");
         String tomorrow = LocalDate.now().plusDays(1).toString();
 
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", tomorrow);
-        params.put("time", "15:40");
+        params.put("time", timeId);
 
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -112,12 +112,13 @@ public class MissionStepTest {
 
     @Test
     void 지난_날짜로_예약하면_400을_응답한다() {
+        long timeId = 시간을_추가한다("10:00");
         String yesterday = LocalDate.now().minusDays(1).toString();
 
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", yesterday);
-        params.put("time", "10:00");
+        params.put("time", timeId);
 
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -132,11 +133,12 @@ public class MissionStepTest {
         LocalDateTime oneSecondAgo = LocalDateTime.now()
                 .minusSeconds(1)
                 .truncatedTo(ChronoUnit.SECONDS);
+        long timeId = 시간을_추가한다(oneSecondAgo.toLocalTime().toString());
 
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", oneSecondAgo.toLocalDate().toString());
-        params.put("time", oneSecondAgo.toLocalTime().toString());
+        params.put("time", timeId);
 
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -148,12 +150,13 @@ public class MissionStepTest {
 
     @Test
     void 이미_예약된_날짜와_시간으로_예약하면_409를_응답한다() {
+        long timeId = 시간을_추가한다("10:00");
         String tomorrow = LocalDate.now().plusDays(1).toString();
 
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", tomorrow);
-        params.put("time", "10:00");
+        params.put("time", timeId);
 
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -172,11 +175,12 @@ public class MissionStepTest {
 
     @Test
     void 같은_시간에_동시에_예약하면_하나만_저장된다() throws InterruptedException {
+        long timeId = 시간을_추가한다("10:00");
         String tomorrow = LocalDate.now().plusDays(1).toString();
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", tomorrow);
-        params.put("time", "10:00");
+        params.put("time", timeId);
 
         int requestCount = 2;
         ExecutorService executorService = Executors.newFixedThreadPool(requestCount);
@@ -225,8 +229,9 @@ public class MissionStepTest {
 
     @Test
     void 육단계() {
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)", "브라운", "2023-08-05",
-                "15:40");
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "15:40");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)", "브라운", "2023-08-05",
+                1);
 
         Integer count = jdbcTemplate.queryForObject("SELECT count(1) from reservation", Integer.class);
 
@@ -240,12 +245,13 @@ public class MissionStepTest {
 
     @Test
     void 칠단계() {
+        long timeId = 시간을_추가한다("10:00");
         String tomorrow = LocalDate.now().plusDays(1).toString();
 
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", tomorrow);
-        params.put("time", "10:00");
+        params.put("time", timeId);
 
         RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -307,4 +313,15 @@ public class MissionStepTest {
                 .statusCode(400);
     }
 
+    private long 시간을_추가한다(String time) {
+        Map<String, String> params = new HashMap<>();
+        params.put("time", time);
+
+        return RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/times")
+                .then().statusCode(201)
+                .extract().jsonPath().getLong("id");
+    }
 }
