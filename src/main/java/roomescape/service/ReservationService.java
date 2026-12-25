@@ -1,6 +1,7 @@
 package roomescape.service;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -10,14 +11,18 @@ import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.PastReservationException;
 import roomescape.model.Reservation;
+import roomescape.model.Time;
 import roomescape.repository.ReservationRepository;
+import roomescape.repository.TimeRepository;
 
 @Service
 public class ReservationService {
     private final ReservationRepository reservationRepository;
+    private final TimeRepository timeRepository;
 
-    public ReservationService(ReservationRepository reservationRepository) {
+    public ReservationService(ReservationRepository reservationRepository, TimeRepository timeRepository) {
         this.reservationRepository = reservationRepository;
+        this.timeRepository = timeRepository;
     }
 
     public List<ReservationResponse> findAll() {
@@ -28,13 +33,16 @@ public class ReservationService {
     }
 
     public ReservationResponse create(ReservationRequest reservationRequest) {
-        Reservation reservation = reservationRequest.toEntity();
+        Time time = timeRepository.findById(reservationRequest.time())
+                .orElseThrow(() -> new NotFoundReservationException("시간이 존재하지 않습니다."));
+        Reservation reservation = reservationRequest.toEntity(time);
 
-        if (LocalDateTime.of(reservation.getDate(), reservation.getTime()).isBefore(LocalDateTime.now())) {
+        LocalTime startTime = LocalTime.parse(reservation.getTime().getTime());
+        if (LocalDateTime.of(reservation.getDate(), startTime).isBefore(LocalDateTime.now())) {
             throw new PastReservationException("지난 날짜와 시간으로는 예약할 수 없습니다.");
         }
 
-        if (reservationRepository.existsByDateAndTime(reservation.getDate(), reservation.getTime())) {
+        if (reservationRepository.existsByDateAndTimeId(reservation.getDate(), time.getId())) {
             throw new DuplicateReservationException("이미 예약된 날짜와 시간입니다.");
         }
 
@@ -47,9 +55,9 @@ public class ReservationService {
     }
 
     public void delete(long id) {
-       int deletedCount = reservationRepository.deleteById(id);
-       if (deletedCount == 0) {
-           throw new NotFoundReservationException("예약이 없습니다.");
-       }
+        int deletedCount = reservationRepository.deleteById(id);
+        if (deletedCount == 0) {
+            throw new NotFoundReservationException("예약이 없습니다.");
+        }
     }
 }
