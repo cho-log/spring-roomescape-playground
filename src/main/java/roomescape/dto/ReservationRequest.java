@@ -1,11 +1,11 @@
 package roomescape.dto;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import roomescape.model.Reservation;
+import roomescape.model.Time;
 
-public record ReservationRequest(String name, LocalDate date, LocalTime time) {
-    public Reservation toEntity() {
+public record ReservationRequest(String name, LocalDate date, Long time) {
+    public Reservation toEntity(Time time) {
         return new Reservation(name, date, time);
     }
 }
