@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
 import roomescape.exception.DuplicateReservationException;
+import roomescape.exception.InvalidReservationException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.PastReservationException;
 import roomescape.model.Reservation;
@@ -33,6 +34,10 @@ public class ReservationService {
     }
 
     public ReservationResponse create(ReservationRequest reservationRequest) {
+        if (reservationRequest.time() == null) {
+            throw new InvalidReservationException("이름, 날짜, 시간은 비어 있을 수 없습니다.");
+        }
+
         Time time = timeRepository.findById(reservationRequest.time())
                 .orElseThrow(() -> new NotFoundReservationException("시간이 존재하지 않습니다."));
         Reservation reservation = reservationRequest.toEntity(time);
