@@ -8,12 +8,12 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateTimeException;
-import roomescape.exception.ReservationNotFoundException;
 import roomescape.exception.TimeNotFoundException;
 
 import javax.sql.DataSource;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class TimeRepository {
@@ -37,6 +37,18 @@ public class TimeRepository {
                         resultSet.getObject("time", LocalTime.class)
                 )
         );
+    }
+
+    public Optional<Time> findById(long id) {
+        String sql = "SELECT id, time FROM time WHERE id = ?";
+
+        return jdbcTemplate.query(
+                sql,
+                (resultSet, rowNum) -> Time.restore(
+                        resultSet.getLong("id"),
+                        resultSet.getObject("time", LocalTime.class)
+                )
+        ).stream().findFirst();
     }
 
     public Time save(Time time) {
