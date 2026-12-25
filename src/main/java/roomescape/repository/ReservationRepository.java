@@ -57,10 +57,10 @@ public class ReservationRepository {
     public List<Reservation> findAll() {
         List<Reservation> allReservations = jdbcTemplate.query(
                 """
-                SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
-                FROM reservation AS r
-                INNER JOIN time AS t ON r.time_id = t.id
-                """,
+                        SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
+                        FROM reservation AS r
+                        INNER JOIN time AS t ON r.time_id = t.id
+                        """,
                 reservationRowMapper
         );
 
@@ -70,11 +70,11 @@ public class ReservationRepository {
     public Optional<Reservation> findById(long findingId) {
         return jdbcTemplate.query(
                         """
-                        SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
-                        FROM reservation AS r
-                        INNER JOIN time AS t ON r.time_id = t.id
-                        WHERE r.id = ?
-                        """,
+                                SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
+                                FROM reservation AS r
+                                INNER JOIN time AS t ON r.time_id = t.id
+                                WHERE r.id = ?
+                                """,
                         reservationRowMapper,
                         findingId
                 )

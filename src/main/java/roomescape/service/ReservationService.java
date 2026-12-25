@@ -51,10 +51,10 @@ public class ReservationService {
             throw new DuplicateReservationException("이미 예약된 날짜와 시간입니다.");
         }
 
-        try{
+        try {
             Reservation savedReservation = reservationRepository.save(reservation);
             return ReservationResponse.from(savedReservation);
-        } catch (DuplicateKeyException exception){
+        } catch (DuplicateKeyException exception) {
             throw new DuplicateReservationException("이미 예약된 날짜와 시간입니다.");
         }
     }

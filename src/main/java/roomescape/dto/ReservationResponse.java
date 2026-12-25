@@ -1,7 +1,6 @@
 package roomescape.dto;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import roomescape.model.Reservation;
 
 public record ReservationResponse(long id, String name, LocalDate date, TimeResponse time) {

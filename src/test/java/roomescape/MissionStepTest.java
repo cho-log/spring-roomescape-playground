@@ -191,7 +191,7 @@ public class MissionStepTest {
         List<Integer> statusCodes = new CopyOnWriteArrayList<>();
         for (int i = 0; i < requestCount; i++) {
             executorService.submit(() -> {
-                try{
+                try {
                     startSignal.await();
                     int statusCode = RestAssured.given()
                             .contentType(ContentType.JSON)
