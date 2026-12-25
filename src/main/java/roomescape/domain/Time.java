@@ -1,6 +1,6 @@
 package roomescape.domain;
 
-import roomescape.exception.InvalidReservationException;
+import roomescape.exception.InvalidTimeException;
 
 import java.time.LocalTime;
 
@@ -17,7 +17,7 @@ public class Time {
 
     private void validateTime(LocalTime time) {
         if (time == null) {
-            throw new InvalidReservationException("시간은 비어있을 수 없습니다.");
+            throw new InvalidTimeException("시간은 비어있을 수 없습니다.");
         }
     }
 
@@ -25,14 +25,14 @@ public class Time {
         return new Time(null, time);
     }
 
-    public static Time restore(Long id, LocalTime time) {
+    public static Time restore(long id, LocalTime time) {
         validateId(id);
         return new Time(id, time);
     }
 
-    private static void validateId(Long id) {
+    private static void validateId(long id) {
         if (id <= 0) {
-            throw new InvalidReservationException("예약 ID는 양수여야 합니다.");
+            throw new InvalidTimeException("시간 ID는 양수여야 합니다.");
         }
     }
 
