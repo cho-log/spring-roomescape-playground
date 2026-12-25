@@ -23,4 +23,8 @@ public class TimeService {
         Time time = Time.create(localTime);
         return timeRepository.save(time);
     }
+
+    public void deleteById(long id) {
+        this.timeRepository.deleteById(id);
+    }
 }

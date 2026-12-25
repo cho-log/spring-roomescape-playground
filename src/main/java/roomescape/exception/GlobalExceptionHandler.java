@@ -61,4 +61,10 @@ public class GlobalExceptionHandler {
                                      "이미 예약된 시간입니다", Map.of()
                              ));
     }
+
+    @ExceptionHandler(TimeNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTimeNotFoundException(TimeNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(new ErrorResponse("해당 시간을 찾을 수 없습니다.", Map.of()));
+    }
 }

@@ -8,6 +8,8 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateTimeException;
+import roomescape.exception.ReservationNotFoundException;
+import roomescape.exception.TimeNotFoundException;
 
 import javax.sql.DataSource;
 import java.time.LocalTime;
@@ -48,6 +50,15 @@ public class TimeRepository {
             );
         } catch (DuplicateKeyException e) {
             throw new DuplicateTimeException(time.getTime());
+        }
+    }
+
+    public void deleteById(long id) {
+        String sql = "DELETE FROM time WHERE id = ?";
+        int count = jdbcTemplate.update(sql, id);
+
+        if (count == 0) {
+            throw new TimeNotFoundException(id);
         }
     }
 }
