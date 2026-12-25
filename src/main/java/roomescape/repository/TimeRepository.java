@@ -2,6 +2,7 @@ package roomescape.repository;
 
 import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -39,6 +40,13 @@ public class TimeRepository {
     public List<Time> findAll() {
         String sql = "SELECT id, time FROM time";
         return jdbcTemplate.query(sql, rowMapper);
+    }
+
+    public Optional<Time> findById(Long id) {
+        String sql = "SELECT id, time FROM time WHERE id = ?";
+        return jdbcTemplate.query(sql, rowMapper, id)
+                .stream()
+                .findFirst();
     }
 
     public int deleteById(long id) {
