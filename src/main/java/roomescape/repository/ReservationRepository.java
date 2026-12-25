@@ -2,7 +2,6 @@ package roomescape.repository;
 
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,16 +10,17 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.model.Reservation;
+import roomescape.model.Time;
 
 @Repository
 public class ReservationRepository {
     private final JdbcTemplate jdbcTemplate;
 
     private final RowMapper<Reservation> reservationRowMapper = (resultSet, rowNum) -> new Reservation(
-            resultSet.getLong("id"),
+            resultSet.getLong("reservation_id"),
             resultSet.getString("name"),
             resultSet.getObject("date", LocalDate.class),
-            resultSet.getObject("time", LocalTime.class)
+            new Time(resultSet.getLong("time_id"), resultSet.getString("time_value"))
     );
 
     public ReservationRepository(JdbcTemplate jdbcTemplate) {
@@ -32,31 +32,36 @@ public class ReservationRepository {
 
         jdbcTemplate.update(connection -> {
             PreparedStatement preparedStatement = connection.prepareStatement(
-                    "INSERT INTO reservation(name, date, time) VALUES (?, ?, ?)",
+                    "INSERT INTO reservation(name, date, time_id) VALUES (?, ?, ?)",
                     new String[]{"id"}
             );
             preparedStatement.setString(1, reservation.getName());
             preparedStatement.setObject(2, reservation.getDate());
-            preparedStatement.setObject(3, reservation.getTime());
+            preparedStatement.setLong(3, reservation.getTime().getId());
             return preparedStatement;
         }, keyHolder);
         long id = keyHolder.getKey().longValue();
         return new Reservation(id, reservation.getName(), reservation.getDate(), reservation.getTime());
     }
 
-    public boolean existsByDateAndTime(LocalDate date, LocalTime time) {
+    public boolean existsByDateAndTimeId(LocalDate date, Long timeId) {
         int count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM reservation WHERE date = ? and time = ?",
+                "SELECT COUNT(*) FROM reservation WHERE date = ? and time_id = ?",
                 Integer.class,
                 date,
-                time
+                timeId
         );
         return count > 0;
     }
 
     public List<Reservation> findAll() {
         List<Reservation> allReservations = jdbcTemplate.query(
-                "SELECT id, name, date, time FROM reservation", reservationRowMapper
+                """
+                SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
+                FROM reservation AS r
+                INNER JOIN time AS t ON r.time_id = t.id
+                """,
+                reservationRowMapper
         );
 
         return allReservations;
@@ -64,7 +69,14 @@ public class ReservationRepository {
 
     public Optional<Reservation> findById(long findingId) {
         return jdbcTemplate.query(
-                        "SELECT id, name, date, time FROM reservation WHERE id = ?", reservationRowMapper, findingId
+                        """
+                        SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value
+                        FROM reservation AS r
+                        INNER JOIN time AS t ON r.time_id = t.id
+                        WHERE r.id = ?
+                        """,
+                        reservationRowMapper,
+                        findingId
                 )
                 .stream()
                 .findFirst();
