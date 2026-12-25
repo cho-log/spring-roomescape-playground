@@ -3,13 +3,12 @@ package roomescape.model;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 import roomescape.exception.InvalidReservationException;
 
 class ReservationTest {
     private static final LocalDate TOMORROW = LocalDate.now().plusDays(1);
-    private static final LocalTime TEN_O_CLOCK = LocalTime.of(10, 0);
+    private static final Time TEN_O_CLOCK = new Time(1L, "10:00");
 
     @Test
     void 이름이_null이면_예외가_발생한다() {
