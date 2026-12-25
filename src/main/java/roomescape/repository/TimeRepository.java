@@ -1,0 +1,48 @@
+package roomescape.repository;
+
+import java.sql.PreparedStatement;
+import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+import roomescape.model.Time;
+
+@Repository
+public class TimeRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    private final RowMapper<Time> rowMapper = (rs, rowNum) -> new Time(
+            rs.getLong("id"),
+            rs.getString("time")
+    );
+
+    public TimeRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public Time save(Time time) {
+        String sql = "INSERT INTO times (time) VALUES (?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
+            ps.setString(1, time.getTime());
+            return ps;
+        }, keyHolder);
+
+        return new Time(keyHolder.getKey().longValue(), time.getTime());
+    }
+
+    public List<Time> findAll() {
+        String sql = "SELECT id, time FROM time";
+        return jdbcTemplate.query(sql, rowMapper);
+    }
+
+    public int deleteById(long id) {
+        String sql = "DELETE FROM times WHERE id = ?";
+        return jdbcTemplate.update(sql, id);
+    }
+}
