@@ -37,7 +37,7 @@ public class ReservationController {
         Reservation createdReservation = reservationService.createReservation(
                 reservationRequest.name(),
                 reservationRequest.date(),
-                reservationRequest.time()
+                reservationRequest.timeId()
         );
 
         return ResponseEntity.created(

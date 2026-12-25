@@ -2,11 +2,12 @@ package roomescape.repository;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Reservation;
+import roomescape.domain.Time;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.ReservationNotFoundException;
 
@@ -28,21 +29,39 @@ public class ReservationRepository {
     }
 
     public List<Reservation> findAll() {
-        String sql = "SELECT id, name, date, time FROM reservation";
+        String sql = """
+                        SELECT r.id AS reservation_id,
+                               r.name,
+                               r.date,
+                               t.id AS time_id,
+                               t.time AS time_value
+                        FROM reservation AS r
+                        INNER JOIN time AS t ON r.time_id = t.id
+                    """;
 
         return jdbcTemplate.query(
                 sql,
-                (resultSet, rowNum) -> Reservation.restore(
-                        resultSet.getLong("id"),
-                        resultSet.getString("name"),
-                        resultSet.getObject("date", LocalDate.class),
-                        resultSet.getObject("time", LocalTime.class)
-                )
+                (resultSet, rowNum) -> {
+                    Time time = Time.restore(
+                            resultSet.getLong("time_id"),
+                            resultSet.getObject("time_value", LocalTime.class)
+                    );
+
+                    return Reservation.restore(
+                            resultSet.getLong("reservation_id"),
+                            resultSet.getString("name"),
+                            resultSet.getObject("date", LocalDate.class),
+                            time
+                    );
+                }
         );
     }
 
     public Reservation save(Reservation reservation) {
-        SqlParameterSource params = new BeanPropertySqlParameterSource(reservation);
+        SqlParameterSource params = new MapSqlParameterSource()
+                .addValue("name", reservation.getName())
+                .addValue("date", reservation.getDate())
+                .addValue("time_id", reservation.getTime().getId());
 
         try {
             long id = simpleJdbcInsert.executeAndReturnKey(params).longValue();
@@ -55,7 +74,7 @@ public class ReservationRepository {
         } catch (DuplicateKeyException e) {
             throw new DuplicateReservationException(
                     reservation.getDate(),
-                    reservation.getTime()
+                    reservation.getTime().getTime()
             );
         }
     }

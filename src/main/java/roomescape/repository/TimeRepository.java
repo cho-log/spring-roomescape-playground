@@ -47,7 +47,8 @@ public class TimeRepository {
                 (resultSet, rowNum) -> Time.restore(
                         resultSet.getLong("id"),
                         resultSet.getObject("time", LocalTime.class)
-                )
+                ),
+                id
         ).stream().findFirst();
     }
 
