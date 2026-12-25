@@ -5,8 +5,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import roomescape.domain.Reservation;
+import roomescape.domain.Time;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.ReservationNotFoundException;
 
@@ -17,10 +19,13 @@ import java.time.LocalTime;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @JdbcTest
-@Import(ReservationRepository.class)
+@Import({ReservationRepository.class, TimeRepository.class})
 public class ReservationRepositoryTest {
     @Autowired
     private ReservationRepository reservationRepository;
+
+    @Autowired
+    private TimeRepository timeRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -35,33 +40,46 @@ public class ReservationRepositoryTest {
     @Test
     void 중복된_예약을_저장하면_예외가_발생한다() {
         LocalDate date = LocalDate.now().plusDays(1);
-        LocalTime time = LocalTime.now();
 
-        reservationRepository.save(Reservation.create("brown", date, time));
+        Time time = timeRepository.save(
+                Time.create(LocalTime.of(10, 0))
+        );
 
-        assertThatThrownBy(
-                () -> reservationRepository.save(Reservation.create("brown2", date, time))
+        reservationRepository.save(
+                Reservation.create("brown", date, time)
+        );
+
+        assertThatThrownBy(() ->
+                    reservationRepository.save(
+                            Reservation.create("brown2", date, time)
+                    )
         ).isInstanceOf(DuplicateReservationException.class)
-         .hasMessage("이미 예약된 시각: " + LocalDateTime.of(date, time));
+         .hasMessage("이미 예약된 시각: " + LocalDateTime.of(date, time.getTime()));
     }
 
     @Test
     void 유효하지_않은_날짜는_저장할_수_없다() {
+        Time time =  Time.restore(1, LocalTime.now());
+
         assertThatThrownBy(() -> jdbcTemplate.update(
                 "INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
                 "brown",
                 "2099-02-31",
-                "10:00"
+                time
         )).isInstanceOf(DataAccessException.class);
     }
 
     @Test
-    void 유효하지_않은_시간은_저장할_수_없다() {
-        assertThatThrownBy(() -> jdbcTemplate.update(
-                "INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
+    void 존재하지_않는_예약_시간으로_예약을_저장할_수_없다() {
+        Time time = Time.restore(Long.MAX_VALUE, LocalTime.of(10, 0));
+
+        Reservation reservation = Reservation.create(
                 "brown",
                 LocalDate.now().plusDays(1),
-                "26:00"
-        )).isInstanceOf(DataAccessException.class);
+                time
+        );
+
+        assertThatThrownBy(() -> reservationRepository.save(reservation))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

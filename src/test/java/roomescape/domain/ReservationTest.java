@@ -18,24 +18,29 @@ public class ReservationTest {
 
     @Test
     void 올바른_예약_정보로_예약을_생성한다() {
-        Reservation reservation = Reservation.restore(1, "brown", DATE, TIME);
+        Time time = Time.restore(1, TIME);
+        Reservation reservation = Reservation.restore(1, "brown", DATE, time);
 
         assertThat(reservation.getId()).isEqualTo(1L);
         assertThat(reservation.getName()).isEqualTo("brown");
         assertThat(reservation.getDate()).isEqualTo(DATE);
-        assertThat(reservation.getTime()).isEqualTo(TIME);
+        assertThat(reservation.getTime().getTime()).isEqualTo(TIME);
     }
 
     @Test
     void 예약_ID가_양수가_아니면_예외가_발생한다() {
-        assertThatThrownBy(() -> Reservation.restore(0, "brown", DATE, TIME))
+        Time time =  Time.restore(1, TIME);
+
+        assertThatThrownBy(() -> Reservation.restore(0, "brown", DATE, time))
                 .isInstanceOf(InvalidReservationException.class)
                 .hasMessage("예약 ID는 양수여야 합니다.");
     }
 
     @Test
     void 이름이_null이면_예외가_발생한다() {
-        assertThatThrownBy(() -> Reservation.restore(1, null, DATE, TIME))
+        Time time =  Time.restore(1, TIME);
+
+        assertThatThrownBy(() -> Reservation.restore(1, null, DATE, time))
                 .isInstanceOf(InvalidReservationException.class)
                 .hasMessage("이름은 비어있을 수 없습니다.");
     }
@@ -43,7 +48,9 @@ public class ReservationTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "   "})
     void 이름이_비어있으면_예외가_발생한다(String name) {
-        assertThatThrownBy(() -> Reservation.restore(1, name, DATE, TIME))
+        Time time =  Time.restore(1, TIME);
+
+        assertThatThrownBy(() -> Reservation.restore(1, name, DATE, time))
                 .isInstanceOf(InvalidReservationException.class)
                 .hasMessage("이름은 비어있을 수 없습니다.");
     }
@@ -51,23 +58,27 @@ public class ReservationTest {
     @Test
     void 이름이_255자면_예약을_생성할_수_있다() {
         String name = "a".repeat(255);
+        Time time =  Time.restore(1, TIME);
 
-        assertThatCode(() -> Reservation.restore(1, name, DATE, TIME))
+        assertThatCode(() -> Reservation.restore(1, name, DATE, time))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void 이름이_255자를_넘으면_예외가_발생한다() {
         String name = "a".repeat(256);
+        Time time =  Time.restore(1, TIME);
 
-        assertThatThrownBy(() -> Reservation.restore(1, name, DATE, TIME))
+        assertThatThrownBy(() -> Reservation.restore(1, name, DATE, time))
                 .isInstanceOf(InvalidReservationException.class)
                 .hasMessage("이름은 255자 이하여야 합니다.");
     }
 
     @Test
     void 날짜가_null이면_예외가_발생한다() {
-        assertThatThrownBy(() -> Reservation.restore(1, "brown", null, TIME))
+        Time time =  Time.restore(1, TIME);
+
+        assertThatThrownBy(() -> Reservation.restore(1, "brown", null, time))
                 .isInstanceOf(InvalidReservationException.class)
                 .hasMessage("날짜는 비어있을 수 없습니다.");
     }
