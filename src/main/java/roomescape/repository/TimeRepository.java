@@ -1,18 +1,28 @@
 package roomescape.repository;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
+import roomescape.exception.DuplicateTimeException;
 
+import javax.sql.DataSource;
 import java.time.LocalTime;
 import java.util.List;
 
 @Repository
 public class TimeRepository {
     private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert simpleJdbcInsert;
 
-    public TimeRepository(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public TimeRepository(DataSource dataSource) {
+        this.jdbcTemplate = new JdbcTemplate(dataSource);
+        this.simpleJdbcInsert = new SimpleJdbcInsert(dataSource)
+                .withTableName("time")
+                .usingGeneratedKeyColumns("id");
     }
 
     public List<Time> findAll() {
@@ -25,5 +35,19 @@ public class TimeRepository {
                         resultSet.getObject("time", LocalTime.class)
                 )
         );
+    }
+
+    public Time save(Time time) {
+        SqlParameterSource params = new BeanPropertySqlParameterSource(time);
+
+        try {
+            long id = simpleJdbcInsert.executeAndReturnKey(params).longValue();
+            return Time.restore(
+                    id,
+                    time.getTime()
+            );
+        } catch (DuplicateKeyException e) {
+            throw new DuplicateTimeException(time.getTime());
+        }
     }
 }
