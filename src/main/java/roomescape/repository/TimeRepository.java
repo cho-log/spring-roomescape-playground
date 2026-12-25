@@ -24,7 +24,7 @@ public class TimeRepository {
     }
 
     public Time save(Time time) {
-        String sql = "INSERT INTO times (time) VALUES (?)";
+        String sql = "INSERT INTO time (time) VALUES (?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
@@ -42,7 +42,7 @@ public class TimeRepository {
     }
 
     public int deleteById(long id) {
-        String sql = "DELETE FROM times WHERE id = ?";
+        String sql = "DELETE FROM time WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
 }
