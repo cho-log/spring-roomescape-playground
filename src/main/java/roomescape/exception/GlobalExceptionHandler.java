@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDuplicateTimeException(DuplicateTimeException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                              .body(new ErrorResponse(
-                                     "이미 예약된 시간입니다", Map.of()
+                                     "이미 등록된 시간입니다", Map.of()
                              ));
     }
 
@@ -69,8 +69,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(TimeInUseException.class)
-    public ResponseEntity<String> handleTimeInUseException(TimeInUseException e) {
+    public ResponseEntity<ErrorResponse> handleTimeInUseException(TimeInUseException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                             .body(e.getMessage());
+                             .body(new ErrorResponse(e.getMessage(), Map.of()));
     }
 }
