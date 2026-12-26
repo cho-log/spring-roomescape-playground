@@ -27,9 +27,10 @@ public class ReservationExceptionHandler {
     public ResponseEntity<ErrorResponse> handleReservationException(ReservationException exception) {
         ErrorCode code = exception.getErrorCode();
         HttpStatus status = HttpStatus.BAD_REQUEST;
-        if (code == ErrorCode.RESERVATION_NOT_FOUND) {
+        if (code == ErrorCode.RESERVATION_NOT_FOUND || code == ErrorCode.TIME_NOT_FOUND) {
             status = HttpStatus.NOT_FOUND;
-        } else if (code == ErrorCode.DUPLICATE_RESERVATION) {
+        } else if (code == ErrorCode.DUPLICATE_RESERVATION || code == ErrorCode.DUPLICATE_TIME
+                || code == ErrorCode.TIME_IN_USE) {
             status = HttpStatus.CONFLICT;
         }
         return ResponseEntity.status(status).body(ErrorResponse.from(code));

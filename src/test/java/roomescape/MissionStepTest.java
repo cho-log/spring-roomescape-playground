@@ -36,7 +36,7 @@ import roomescape.dto.ReservationResponse;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @Import(MissionStepTest.FixedClockConfiguration.class)
-@Sql(statements = "DELETE FROM reservation")
+@Sql(statements = {"DELETE FROM reservation", "DELETE FROM time"})
 public class MissionStepTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -331,6 +331,32 @@ public class MissionStepTest {
                 "브라운", "2000-01-01", "15:40");
         RestAssured.given().when().get("/reservations").then().statusCode(200)
                 .body("[0].date", is("2000-01-01"));
+    }
+
+    @Test
+    @Sql(statements = "ALTER TABLE time ALTER COLUMN id RESTART WITH 1")
+    void 팔단계() {
+        Map<String, String> params = new HashMap<>();
+        params.put("time", "10:00");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/times")
+                .then().log().all()
+                .statusCode(201)
+                .header("Location", "/times/1");
+
+        RestAssured.given().log().all()
+                .when().get("/times")
+                .then().log().all()
+                .statusCode(200)
+                .body("size()", is(1));
+
+        RestAssured.given().log().all()
+                .when().delete("/times/1")
+                .then().log().all()
+                .statusCode(204);
     }
 
     private Response createReservation(Map<String, String> params) {
