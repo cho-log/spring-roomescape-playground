@@ -12,7 +12,7 @@ import roomescape.exception.InvalidReservationException;
 
 public class ReservationTest {
     private static final LocalDate DATE = LocalDate.of(2023, 8, 5);
-    private static final LocalTime TIME = LocalTime.of(15, 40);
+    private static final ReservationTime TIME = new ReservationTime(1L, LocalTime.of(15, 40));
 
     @Test
     void 이름_날짜_시간이_있으면_예약을_만든다() {

@@ -1,6 +1,7 @@
 package roomescape.repository;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -22,6 +23,15 @@ public class TimeRepository {
                 resultSet.getLong("id"),
                 resultSet.getObject("time", LocalTime.class)
         ));
+    }
+
+    public Optional<ReservationTime> findById(Long id) {
+        String sql = "SELECT id, time FROM time WHERE id = ?";
+        List<ReservationTime> times = jdbcTemplate.query(sql, (resultSet, rowNum) -> new ReservationTime(
+                resultSet.getLong("id"),
+                resultSet.getObject("time", LocalTime.class)
+        ), id);
+        return times.stream().findFirst();
     }
 
     public ReservationTime save(ReservationTime time) {
