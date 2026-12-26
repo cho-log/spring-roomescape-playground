@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import roomescape.domain.Reservation;
@@ -56,19 +55,19 @@ public class ReservationRepositoryTest {
                             Reservation.create("brown2", date, time, NOW)
                     )
         ).isInstanceOf(DuplicateReservationException.class)
-         .hasMessage("이미 예약된 시각: " + LocalDateTime.of(date, time.getTime()));
+         .hasMessage("이미 예약된 시각입니다: " + LocalDateTime.of(date, time.getTime()));
     }
 
     @Test
     void 유효하지_않은_날짜는_저장할_수_없다() {
-        Time time =  Time.restore(1, LocalTime.now());
+        Time time = timeRepository.save(Time.create(LocalTime.of(10, 0)));
 
         assertThatThrownBy(() -> jdbcTemplate.update(
-                "INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
+                "INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
                 "brown",
                 "2099-02-31",
-                time
-        )).isInstanceOf(DataAccessException.class);
+                time.getId()
+        )).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

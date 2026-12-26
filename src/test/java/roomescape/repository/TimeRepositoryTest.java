@@ -44,6 +44,6 @@ public class TimeRepositoryTest {
     void 존재하지_않는_예약_시간을_삭제하면_예외가_발생한다() {
         assertThatThrownBy(() -> timeRepository.deleteById(Long.MAX_VALUE))
                 .isInstanceOf(TimeNotFoundException.class)
-                .hasMessage("존재하지 않는 예약입니다. id: " + Long.MAX_VALUE);
+                .hasMessage("존재하지 않는 시간입니다. id: " + Long.MAX_VALUE);
     }
 }

@@ -14,7 +14,6 @@ import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +63,7 @@ public class MissionStepTest {
 
     @Test
     void 삼단계() {
-        long timeId = createTime(LocalTime.now().toString());
+        long timeId = createTime("10:00");
 
         Map<String, String> params = new HashMap<>();
         params.put("name", "브라운");
@@ -136,7 +135,7 @@ public class MissionStepTest {
 
     @Test
     void 육단계() {
-        long timeId = createTime(LocalTime.now().toString());
+        long timeId = createTime("10:00");
 
         jdbcTemplate.update(
                 "INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
@@ -158,7 +157,7 @@ public class MissionStepTest {
 
     @Test
     void 칠단계() {
-        long timeId = createTime(LocalTime.now().toString());
+        long timeId = createTime("10:00");
 
         Map<String, String> params = new HashMap<>();
         params.put("name", "브라운");
