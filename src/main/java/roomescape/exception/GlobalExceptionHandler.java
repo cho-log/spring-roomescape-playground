@@ -30,5 +30,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse("요청 본문을 읽을 수 없습니다."));
     }
 
+    @ExceptionHandler(NotFoundTimeException.class)
+    public ResponseEntity<ErrorResponse> handleNotFoundTime(NotFoundTimeException e) {
+        return ResponseEntity.status(404).body(new ErrorResponse(e.getMessage()));
+    }
 
 }

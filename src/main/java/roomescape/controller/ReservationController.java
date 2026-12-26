@@ -41,5 +41,4 @@ public class ReservationController {
         reservationRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
-
 }
