@@ -64,11 +64,14 @@ function saveRow(event) {
 
   const saveButton = event.target;
   if (saveButton.disabled) return;
-  saveButton.disabled = true;
+  const controls = row.querySelectorAll('input, select, button');
+  controls.forEach(control => { control.disabled = true; });
   return requestCreate(time)
       .then(data => updateRowWithTimeData(row, data))
       .catch(error => alert(error.message))
-      .finally(() => { saveButton.disabled = false; });
+      .finally(() => {
+        controls.forEach(control => { control.disabled = false; });
+      });
 }
 
 function updateRowWithTimeData(row, data) {

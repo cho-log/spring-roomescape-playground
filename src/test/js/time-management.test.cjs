@@ -29,7 +29,10 @@ test('시간 선택 예약이 실패하면 이름과 날짜와 선택한 시간�
     'input[type="date"]': { value: '2027-01-01' },
     'select': { value: '42' },
   };
-  const row = { querySelector: selector => fields[selector] };
+  const row = {
+    querySelector: selector => fields[selector],
+    querySelectorAll: () => [...Object.values(fields), button],
+  };
   const button = { disabled: false, parentNode: { parentNode: row } };
   vm.runInContext('isEditing = true', context);
   await context.saveRow({ target: button });
@@ -47,7 +50,7 @@ test('시간 등록이 실패하면 입력과 편집 상태를 유지한다', as
     status: 409, json: async () => ({ message: '이미 등록된 시간입니다.' }),
   });
   const inputs = [{ value: '15:40' }];
-  const row = { querySelectorAll: () => inputs };
+  const row = { querySelectorAll: selector => selector === 'input' ? inputs : [...inputs, button] };
   const button = { disabled: false, parentNode: { parentNode: row } };
   vm.runInContext('isEditing = true', context);
   await context.saveRow({ target: button });
@@ -58,6 +61,41 @@ test('시간 등록이 실패하면 입력과 편집 상태를 유지한다', as
 });
 
 for (const filename of ['new-reservation.js', 'time.js']) {
+  test(`${filename}: 등록 요청 중에는 취소 버튼으로 편집 행을 지울 수 없다`, async () => {
+    let completeRequest;
+    const response = new Promise(resolve => { completeRequest = resolve; });
+    const { context } = load(filename, response);
+    const name = { value: '브라운' };
+    const date = { value: '2027-01-01' };
+    const time = { value: '42' };
+    const buttons = [];
+    let removed = false;
+    const row = {
+      insertCell: () => ({ appendChild(button) {
+        buttons.push(button);
+        button.parentNode = { parentNode: row };
+      } }),
+      querySelector: selector => ({ 'input[type="text"]': name, 'input[type="date"]': date, select: time })[selector],
+      querySelectorAll: selector => selector === 'input' ? [time] : [name, date, time, ...buttons],
+      remove() { removed = true; },
+    };
+    context.document.createElement = () => ({
+      disabled: false,
+      classList: { add() {} },
+      addEventListener(event, listener) { this.listener = listener; },
+    });
+    context.addSaveAndCancelButtonsToRow(row);
+    vm.runInContext('isEditing = true', context);
+    const saving = context.saveRow({ target: buttons[0] });
+    if (!buttons[1].disabled) buttons[1].listener();
+    const removedDuringSave = removed;
+    completeRequest({ status: 400, json: async () => ({ message: '입력값을 확인해 주세요.' }) });
+    await saving;
+    assert.equal(removedDuringSave, false);
+    assert.equal(buttons[1].disabled, false);
+    assert.equal(vm.runInContext('isEditing', context), true);
+  });
+
   test(`${filename}: 삭제 실패 시 행을 남기고 오류를 안내한다`, async () => {
     const { context, alerts } = load(filename, {
       status: 409, json: async () => ({ message: '삭제할 수 없습니다.' }),
