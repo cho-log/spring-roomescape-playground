@@ -30,7 +30,7 @@ public class TimeRepository {
     }
 
     public List<Time> findAll() {
-        String sql = "SELECT id, time FROM time";
+        String sql = "SELECT id, time FROM time ORDER BY time ASC";
 
         return jdbcTemplate.query(
                 sql,
