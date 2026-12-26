@@ -2,6 +2,7 @@ package roomescape.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class ReservationServiceTest {
     private final ReservationService service = new ReservationService(repository, timeRepository, clock);
 
     @Test
-    void rejectsPastBookingsBeforeCallingTheRepository() {
+    void rejectsPastBookingsBeforeSaving() {
         when(timeRepository.findById(10L)).thenReturn(Optional.of(new Time(10L, "15:39")));
         assertThatThrownBy(() -> service.create("브라운", "2023-08-05", 10L))
                 .isInstanceOfSatisfying(ReservationException.class,
@@ -32,13 +33,15 @@ class ReservationServiceTest {
     }
 
     @Test
-    void savesFutureBookingsUsingTheConfiguredClock() {
+    void savesFutureBookingsUsingTheRegisteredTimeAndConfiguredClock() {
         Time time = new Time(10L, "15:41");
         when(timeRepository.findById(10L)).thenReturn(Optional.of(time));
-        ReservationDetails details = new ReservationDetails("브라운", "2023-08-05", time);
-        Reservation saved = new Reservation(42L, details);
-        when(repository.save(any(ReservationDetails.class))).thenReturn(saved);
-        assertThat(service.create("브라운", "2023-08-05", 10L)).isSameAs(saved);
+        when(repository.save(any(ReservationDetails.class)))
+                .thenAnswer(invocation -> new Reservation(42L, invocation.getArgument(0)));
+        Reservation saved = service.create("브라운", "2023-08-05", 10L);
+        assertThat(saved.getName()).isEqualTo("브라운");
+        assertThat(saved.getDate()).isEqualTo(LocalDate.of(2023, 8, 5));
+        assertThat(saved.getTime()).isSameAs(time);
     }
 
     @Test

@@ -185,7 +185,7 @@ public class MissionStepTest {
 
     @ParameterizedTest
     @CsvSource({"date, 2026-02-30, INVALID_DATE", "time, 25:00, INVALID_REQUEST"})
-    void 존재하지_않는_날짜와_시간은_저장하지_않는다(String field, String value, String expectedCode) {
+    void 잘못된_날짜와_시간_id는_저장하지_않는다(String field, String value, String expectedCode) {
         Map<String, Object> params = new HashMap<>(Map.of(
                 "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
         params.put(field, value);
