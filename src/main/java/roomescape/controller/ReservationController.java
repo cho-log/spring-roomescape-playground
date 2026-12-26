@@ -10,34 +10,27 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import roomescape.domain.Reservation;
-import roomescape.domain.ReservationTime;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
-import roomescape.exception.InvalidReservationException;
-import roomescape.repository.ReservationRepository;
-import roomescape.repository.TimeRepository;
+import roomescape.service.ReservationService;
 
 @RestController
 public class ReservationController {
-    private final ReservationRepository reservationRepository;
-    private final TimeRepository timeRepository;
+    private final ReservationService reservationService;
 
-    public ReservationController(ReservationRepository reservationRepository, TimeRepository timeRepository) {
-        this.reservationRepository = reservationRepository;
-        this.timeRepository = timeRepository;
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
+
     }
 
     @GetMapping("/reservations")
     public List<ReservationResponse> getReservations() {
-        return ReservationResponse.fromList(reservationRepository.findAll());
+        return ReservationResponse.fromList(reservationService.findAll());
     }
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationResponse> createReservation(@RequestBody ReservationRequest request) {
-        ReservationTime time = timeRepository.findById(request.time())
-                .orElseThrow(() -> new InvalidReservationException("존재하지 않는 시간입니다."));
-        Reservation reservation = new Reservation(null, request.name(), request.date(), time);
-        Reservation saved = reservationRepository.save(reservation);
+        Reservation saved = reservationService.create(request);
         return ResponseEntity.created(URI.create("/reservations/" + saved.getId()))
                 .body(ReservationResponse.from(saved));
     }
@@ -45,7 +38,7 @@ public class ReservationController {
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable("id") Long id) {
-        reservationRepository.deleteById(id);
+        reservationService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

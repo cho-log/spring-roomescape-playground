@@ -9,7 +9,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Reservation;
 import roomescape.domain.ReservationTime;
-import roomescape.exception.NotFoundReservationException;
 
 @Repository
 public class ReservationRepository {
@@ -46,11 +45,8 @@ public class ReservationRepository {
         return reservation.withId(generatedId);
     }
 
-    public void deleteById(Long id) {
+    public int deleteById(Long id) {
         String sql = "DELETE FROM reservation WHERE id = ?";
-        int delete = jdbcTemplate.update(sql, id);
-        if (delete == 0) {
-            throw new NotFoundReservationException("예약 ID " + id + "인 예약을 찾을 수 없습니다.");
-        }
+        return jdbcTemplate.update(sql, id);
     }
 }
