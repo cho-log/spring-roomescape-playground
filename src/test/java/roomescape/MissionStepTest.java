@@ -32,11 +32,17 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import roomescape.dto.ReservationResponse;
 import roomescape.dto.TimeResponse;
 import roomescape.controller.ReservationController;
+import roomescape.controller.TimeController;
+import roomescape.repository.ReservationRepository;
+import roomescape.repository.TimeRepository;
+import roomescape.service.ReservationService;
+import roomescape.service.TimeService;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @Import(MissionStepTest.FixedClockConfiguration.class)
@@ -47,6 +53,9 @@ public class MissionStepTest {
 
     @Autowired
     private ReservationController reservationController;
+
+    @Autowired
+    private ApplicationContext applicationContext;
 
     @TestConfiguration
     static class FixedClockConfiguration {
@@ -488,6 +497,45 @@ public class MissionStepTest {
         Long id = createTime("15:40").id();
         createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", id.toString()))
                 .then().statusCode(201).body("time.id", is(id.intValue())).body("time.time", is("15:40"));
+    }
+
+    @Test
+    void 예약과_시간_컴포넌트는_스프링_컨테이너에서_같은_빈을_제공한다() {
+        for (Class<?> type : List.of(ReservationController.class, ReservationService.class, ReservationRepository.class,
+                TimeController.class, TimeService.class, TimeRepository.class)) {
+            Object first = applicationContext.getBean(type);
+            Object second = applicationContext.getBean(type);
+            assertThat(first).isSameAs(second);
+        }
+    }
+
+    @Test
+    void 동시에_다른_예약을_생성해도_요청_정보가_섞이지_않는다() throws Exception {
+        TimeResponse morning = createTime("10:00");
+        TimeResponse evening = createTime("18:00");
+        var executor = Executors.newFixedThreadPool(2);
+        CyclicBarrier start = new CyclicBarrier(2);
+        try {
+            var first = executor.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", morning.id()))
+                        .then().statusCode(201).extract().as(ReservationResponse.class);
+            });
+            var second = executor.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return createReservation(Map.of("name", "샐리", "date", "2023-08-06", "time", evening.id()))
+                        .then().statusCode(201).extract().as(ReservationResponse.class);
+            });
+            ReservationResponse firstSaved = first.get(10, TimeUnit.SECONDS);
+            ReservationResponse secondSaved = second.get(10, TimeUnit.SECONDS);
+            assertThat(firstSaved).isEqualTo(new ReservationResponse(firstSaved.id(), "브라운", "2023-08-05", morning));
+            assertThat(secondSaved).isEqualTo(new ReservationResponse(secondSaved.id(), "샐리", "2023-08-06", evening));
+            List<ReservationResponse> saved = RestAssured.given().when().get("/reservations")
+                    .then().statusCode(200).extract().jsonPath().getList(".", ReservationResponse.class);
+            assertThat(saved).containsExactlyInAnyOrder(firstSaved, secondSaved);
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     private TimeResponse createTime(String value) {
