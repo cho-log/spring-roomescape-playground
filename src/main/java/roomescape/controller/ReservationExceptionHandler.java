@@ -19,7 +19,7 @@ public class ReservationExceptionHandler {
 
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<ErrorResponse> handleDataAccessException(DataAccessException exception) {
-        log.error("예약 데이터 처리 중 오류가 발생했습니다.", exception);
+        log.error("데이터 처리 중 오류가 발생했습니다.", exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ErrorResponse.from(ErrorCode.INTERNAL_ERROR));
     }
 
