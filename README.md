@@ -1,49 +1,64 @@
 # SpringMVC 
 
 ## 패키지 구조
-```aiignore
+
+```text
 src
 ├── main
 │   ├── java
 │   │   └── roomescape
-│   │       ├── RoomescapeApplication.java           # 애플리케이션 실행
 │   │       ├── controller
-│   │       │   ├── HomeViewController.java          # 홈 화면 반환
-│   │       │   ├── ReservationController.java       # 예약 조회, 생성, 삭제 API
-│   │       │   └── ReservationViewController.java   # 예약 관리 화면 반환
+│   │       │   ├── HomeViewController.java             # 홈 화면 반환
+│   │       │   ├── ReservationController.java          # 예약 조회, 생성, 삭제 API
+│   │       │   ├── ReservationViewController.java      # 예약 관리 화면 반환
+│   │       │   ├── TimeController.java                 # 시간 조회, 생성, 삭제 API
+│   │       │   └── TimeViewController.java             # 시간 관리 화면 반환
 │   │       ├── domain
-│   │       │   └── Reservation.java                 # 예약 정보
+│   │       │   ├── Reservation.java                    # 예약 정보 및 예약 규칙 검증
+│   │       │   └── Time.java                           # 시간 정보 및 유효성 검증
 │   │       ├── dto
-│   │       │   ├── ErrorResponse.java               # 예외 응답 데이터
-│   │       │   └── ReservationRequest.java          # 예약 생성 요청 데이터
+│   │       │   ├── ErrorResponse.java                  # 예외 응답 데이터
+│   │       │   ├── ReservationRequest.java             # 예약 생성 요청 데이터
+│   │       │   ├── ReservationResponse.java            # 예약 응답 데이터
+│   │       │   ├── TimeRequest.java                    # 시간 생성 요청 데이터
+│   │       │   └── TimeResponse.java                   # 시간 응답 데이터
 │   │       ├── exception
 │   │       │   ├── DuplicateReservationException.java  # 중복 예약 예외
+│   │       │   ├── DuplicateTimeException.java         # 중복 시간 예외
 │   │       │   ├── GlobalExceptionHandler.java         # 예외별 HTTP 응답 처리
 │   │       │   ├── InvalidReservationException.java    # 유효하지 않은 예약 예외
+│   │       │   ├── InvalidTimeException.java           # 유효하지 않은 시간 예외
 │   │       │   ├── PastReservationException.java       # 과거 예약 예외
-│   │       │   └── ReservationNotFoundException.java   # 존재하지 않는 예약 예외
+│   │       │   ├── ReservationNotFoundException.java   # 존재하지 않는 예약 예외
+│   │       │   ├── TimeInUseException.java             # 예약에서 사용 중인 시간 삭제 예외
+│   │       │   └── TimeNotFoundException.java          # 존재하지 않는 시간 예외
 │   │       ├── repository
-│   │       │   └── ReservationRepository.java       # DB 예약 저장, 조회, 삭제
-│   │       └── service
-│   │           └── ReservationService.java          # 예약 검증 및 비즈니스 로직
+│   │       │   ├── ReservationRepository.java          # 예약 저장, 조회, 삭제 및 사용 중인 시간 확인
+│   │       │   └── TimeRepository.java                 # 시간 저장, 조회, 삭제
+│   │       ├── service
+│   │       │   ├── ReservationService.java             # 예약 생성, 조회, 삭제 흐름 처리
+│   │       │   └── TimeService.java                    # 시간 생성, 조회, 삭제 흐름 처리
+│   │       └── RoomescapeApplication.java              # 애플리케이션 실행
 │   └── resources
-│       ├── application.properties                   # H2 데이터베이스 설정
-│       ├── schema.sql                               # 예약 테이블 생성
-│       └── templates
-│           ├── home.html                            # 홈 화면
-│           └── reservation.html                     # 예약 관리 화면
+│       ├── static
+│       ├── templates
+│       ├── application.properties                      # 애플리케이션 및 H2 데이터베이스 설정
+│       └── schema.sql                                  # 예약 및 시간 테이블 생성과 제약조건 정의
 └── test
     └── java
         └── roomescape
-            ├── MissionStepTest.java                # 미션 단계별 통합 테스트
             ├── controller
-            │   └── ReservationControllerTest.java   # 예약 API 테스트
+            │   ├── ReservationControllerTest.java      # 예약 API 테스트
+            │   └── TimeControllerTest.java             # 시간 API 테스트
             ├── domain
-            │   └── ReservationTest.java             # 예약 도메인 테스트
+            │   ├── ReservationTest.java                # 예약 도메인 테스트
+            │   └── TimeTest.java                       # 시간 도메인 테스트
             ├── repository
-            │   └── ReservationRepositoryTest.java   # DB 접근 테스트
-            └── service
-                └── ReservationServiceTest.java      # 예약 서비스 테스트
+            │   ├── ReservationRepositoryTest.java      # 예약 DB 접근 테스트
+            │   └── TimeRepositoryTest.java             # 시간 DB 접근 테스트
+            ├── service
+            │   └── ReservationServiceTest.java         # 예약 서비스 테스트
+            └── MissionStepTest.java                    # 미션 단계별 통합 테스트
 ```
 
 ## 1단계 - 홈 화면
@@ -163,10 +178,37 @@ CREATE TABLE reservation
 - `JdbcTemplate`의 `update()` 메서드를 사용해 예약 삭제
 
 ## 8단계 - 시간 관리 기능
-- `time` 데이터베이스 스키마 생성
-- 시간 추가 API 구현
-  - 성공: `201 Created`
-- 시간 조회 API 구현
-  - 성공: `200 OK`
-- 시간 삭제 API 구현
-  - 성공: `204 No Content`
+- `time` 테이블을 생성해서 예약 가능한 시간 관리
+- 시간 추가, 조회, 삭제 API 구현
+  - `POST /times`: 시간 등록 후 `201 Created` 반환
+  - `GET /times`: 시간 목록과 `200 OK` 반환
+  - `DELETE /times/{id}`: 시간 삭제 후 `204 No Content` 반환
+- 시간 중복 등록 시 `409 Conflict` 반환
+- 존재하지 않는 시간 삭제 시 `404 Not Found` 반환
+
+## 9단계 - 기존 코드 수정 (예약과 시간 연동)
+- 예약 관리 화면을 `templates/new-reservation.html`로 변경
+- 예약 생성 시 시간 문자열 대신 등록된 시간의 ID를 전달하도록 변경
+  ```json
+  {
+    "name": "브라운",
+    "date": "2027-08-05",
+    "time": 1
+  }
+  ```
+- `Reservation`이 `Time` 객체를 참조하도록 변경
+- `reservation` 테이블의 시간 컬럼을 `time_id`로 변경하고 외래키 설정
+- `INNER JOIN`으로 예약 정보와 시간 정보를 함께 조회
+- 동일한 날짜와 시간의 중복 예약을 막기 위해 `(date, time_id)`에 UNIQUE 제약조건 설정
+- 예외 처리
+  - 등록되지 않은 시간 ID로 예약하면 `404 Not Found` 반환
+  - 예약에서 사용 중인 시간을 삭제하면 `409 Conflict` 반환
+
+## 10단계 - 계층화 리팩토링
+- 계층별 책임에 따라 클래스 분리
+  - Controller: HTTP 요청 처리 및 응답 생성
+  - Service: 비즈니스 흐름 조합
+  - Repository: SQL 실행 및 조회 결과를 도메인 객체로 변환
+  - Domain: 필수 값 검증, 과거 예약 제한 등 비즈니스 규칙 처리
+- Controller의 데이터베이스 접근 로직을 제거하고 Repository로 위임
+- `@RestController`, `@Service`, `@Repository`로 스프링 빈 등록
