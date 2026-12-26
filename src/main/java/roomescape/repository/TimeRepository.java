@@ -1,5 +1,6 @@
 package roomescape.repository;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
@@ -8,6 +9,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateTimeException;
+import roomescape.exception.TimeInUseException;
 import roomescape.exception.TimeNotFoundException;
 
 import javax.sql.DataSource;
@@ -68,10 +70,15 @@ public class TimeRepository {
 
     public void deleteById(long id) {
         String sql = "DELETE FROM time WHERE id = ?";
-        int count = jdbcTemplate.update(sql, id);
 
-        if (count == 0) {
-            throw new TimeNotFoundException(id);
+        try {
+            int count = jdbcTemplate.update(sql, id);
+
+            if (count == 0) {
+                throw new TimeNotFoundException(id);
+            }
+        } catch (DataIntegrityViolationException e) {
+            throw new TimeInUseException(id);
         }
     }
 }

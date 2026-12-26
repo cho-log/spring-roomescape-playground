@@ -67,4 +67,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                              .body(new ErrorResponse("해당 시간을 찾을 수 없습니다.", Map.of()));
     }
+
+    @ExceptionHandler(TimeInUseException.class)
+    public ResponseEntity<String> handleTimeInUseException(TimeInUseException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                             .body(e.getMessage());
+    }
 }
