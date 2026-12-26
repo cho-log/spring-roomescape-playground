@@ -62,11 +62,13 @@ function saveRow(event) {
     time: inputs[0].value,
   };
 
-  requestCreate(time)
+  const saveButton = event.target;
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
+  return requestCreate(time)
       .then(data => updateRowWithTimeData(row, data))
-      .catch(error => console.error('Error:', error));
-
-  isEditing = false;
+      .catch(error => alert(error.message))
+      .finally(() => { saveButton.disabled = false; });
 }
 
 function updateRowWithTimeData(row, data) {
@@ -91,15 +93,15 @@ function deleteRow(event) {
   const row = event.target.closest('tr');
   const id = row.cells[0].textContent;
 
-  requestDelete(id)
+  return requestDelete(id)
       .then(() => row.remove())
-      .catch(error => console.error('Error:', error));
+      .catch(error => alert(error.message));
 }
 
 function fetchTimes() {
-  requestRead()
+  return requestRead()
       .then(renderTimes)
-      .catch(error => console.error('Error fetching times:', error));
+      .catch(error => alert(error.message));
 }
 
 function renderTimes(data) {
@@ -131,7 +133,7 @@ function requestCreate(time) {
   return fetch(TIME_API_ENDPOINT, requestOptions)
       .then(response => {
         if (response.status === 201) return response.json();
-        throw new Error('Create failed');
+        return rejectResponse(response);
       });
 }
 
@@ -139,7 +141,7 @@ function requestRead() {
   return fetch(TIME_API_ENDPOINT)
       .then(response => {
         if (response.status === 200) return response.json();
-        throw new Error('Read failed');
+        return rejectResponse(response);
       });
 }
 
@@ -150,6 +152,19 @@ function requestDelete(id) {
 
   return fetch(`${TIME_API_ENDPOINT}/${id}`, requestOptions)
       .then(response => {
-        if (response.status !== 204) throw new Error('Delete failed');
+        if (response.status !== 204) return rejectResponse(response);
       });
+}
+
+async function rejectResponse(response) {
+  let message = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  try {
+    const error = await response.json();
+    if (typeof error.message === 'string' && error.message) {
+      message = error.message;
+    }
+  } catch {
+    // JSON 본문이 없는 오류도 기본 안내 메시지로 처리한다.
+  }
+  throw new Error(message);
 }

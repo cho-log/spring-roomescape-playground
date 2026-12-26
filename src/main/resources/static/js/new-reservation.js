@@ -1,28 +1,30 @@
 let isEditing = false;
+let times = [];
 const RESERVATION_API_ENDPOINT = '/reservations';
 const TIME_API_ENDPOINT = '/times';
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('add-reservation').addEventListener('click', addEditableRow);
+  document.getElementById('add-reservation').disabled = true;
   fetchReservations();
   fetchTimes();
 });
 
 function fetchTimes() {
-  requestReadTimes()
+  return requestReadTimes()
       .then(data => {
-        const timeSelectControl = createFormControl(data);
-        appendFormControlToDocument(timeSelectControl);
+        times = data;
+        document.getElementById('add-reservation').disabled = false;
       })
-      .catch(error => console.error('Error fetching time:', error));
+      .catch(error => alert(error.message));
 }
 
 function createFormControl(timeData) {
   const select = document.createElement('select');
   select.className = 'form-control';
-  select.id = 'time-select';
 
   const defaultOption = document.createElement('option');
+  defaultOption.value = '';
   defaultOption.textContent = "시간 선택";
   select.appendChild(defaultOption);
 
@@ -36,14 +38,10 @@ function createFormControl(timeData) {
   return select;
 }
 
-function appendFormControlToDocument(control) {
-  document.body.appendChild(control);
-}
-
 function fetchReservations() {
-  requestRead()
+  return requestRead()
       .then(renderReservations)
-      .catch(error => console.error('Error fetching reservations:', error));
+      .catch(error => alert(error.message));
 }
 
 function renderReservations(data) {
@@ -78,6 +76,10 @@ function createActionButton(label, className, eventListener) {
 function addEditableRow() {
 
   if (isEditing) return;
+  if (times.length === 0) {
+    alert('시간 관리에서 시간을 먼저 추가해 주세요.');
+    return;
+  }
 
   const tableBody = document.getElementById('reservation-table-body');
   const row = tableBody.insertRow();
@@ -90,7 +92,7 @@ function addEditableRow() {
 function createEditableFieldsFor(row) {
   const nameInput = createInput('text');
   const dateInput = createInput('date');
-  const timeDropdown = document.getElementById('time-select').cloneNode(true);
+  const timeDropdown = createFormControl(times);
 
   const fields = ['', nameInput, dateInput, timeDropdown];
 
@@ -132,11 +134,13 @@ function saveRow(event) {
     time: timeSelect.value
   };
 
-  requestCreate(reservation)
+  const saveButton = event.target;
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
+  return requestCreate(reservation)
       .then(data => updateRowWithReservationData(row, data))
-      .catch(error => console.error('Error:', error));
-
-  isEditing = false;
+      .catch(error => alert(error.message))
+      .finally(() => { saveButton.disabled = false; });
 }
 
 function updateRowWithReservationData(row, data) {
@@ -163,9 +167,9 @@ function deleteRow(event) {
   const row = event.target.closest('tr');
   const reservationId = row.cells[0].textContent;
 
-  requestDelete(reservationId)
+  return requestDelete(reservationId)
       .then(() => row.remove())
-      .catch(error => console.error('Error:', error));
+      .catch(error => alert(error.message));
 }
 
 function requestCreate(reservation) {
@@ -178,7 +182,7 @@ function requestCreate(reservation) {
   return fetch(RESERVATION_API_ENDPOINT, requestOptions)
       .then(response => {
         if (response.status === 201) return response.json();
-        throw new Error('Create failed');
+        return rejectResponse(response);
       });
 }
 
@@ -186,7 +190,7 @@ function requestRead() {
   return fetch(RESERVATION_API_ENDPOINT)
       .then(response => {
         if (response.status === 200) return response.json();
-        throw new Error('Read failed');
+        return rejectResponse(response);
       });
 }
 
@@ -197,7 +201,7 @@ function requestDelete(id) {
 
   return fetch(`${RESERVATION_API_ENDPOINT}/${id}`, requestOptions)
       .then(response => {
-        if (response.status !== 204) throw new Error('Delete failed');
+        if (response.status !== 204) return rejectResponse(response);
       });
 }
 
@@ -205,6 +209,19 @@ function requestReadTimes() {
   return fetch(TIME_API_ENDPOINT)
       .then(response => {
         if (response.status === 200) return response.json();
-        throw new Error('Read failed');
+        return rejectResponse(response);
       });
+}
+
+async function rejectResponse(response) {
+  let message = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  try {
+    const error = await response.json();
+    if (typeof error.message === 'string' && error.message) {
+      message = error.message;
+    }
+  } catch {
+    // JSON 본문이 없는 오류도 기본 안내 메시지로 처리한다.
+  }
+  throw new Error(message);
 }
