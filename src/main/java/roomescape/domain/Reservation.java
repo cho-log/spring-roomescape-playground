@@ -1,14 +1,13 @@
 package roomescape.domain;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Objects;
 
 public class Reservation {
     private final Long id;
     private final ReservationDetails details;
 
-    public Reservation(Long id, String name, String date, String time) {
+    public Reservation(Long id, String name, String date, Time time) {
         this(id, new ReservationDetails(name, date, time));
     }
 
@@ -32,7 +31,7 @@ public class Reservation {
         return details.getDate();
     }
 
-    public LocalTime getTime() {
+    public Time getTime() {
         return details.getTime();
     }
 }

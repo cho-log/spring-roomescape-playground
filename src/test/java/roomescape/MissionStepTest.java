@@ -10,6 +10,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.time.LocalTime;
+import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.HashMap;
@@ -33,6 +35,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import roomescape.dto.ReservationResponse;
+import roomescape.dto.TimeResponse;
+import roomescape.controller.ReservationController;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @Import(MissionStepTest.FixedClockConfiguration.class)
@@ -40,6 +44,9 @@ import roomescape.dto.ReservationResponse;
 public class MissionStepTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ReservationController reservationController;
 
     @TestConfiguration
     static class FixedClockConfiguration {
@@ -74,12 +81,12 @@ public class MissionStepTest {
 
     @Test
     void 삼단계() {
-        Response response = createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", "15:40"));
+        Response response = createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
         response.then().statusCode(201);
         ReservationResponse saved = response.as(ReservationResponse.class);
         assertThat(saved.id()).isPositive();
         response.then().header("Location", "/reservations/" + saved.id());
-        assertThat(saved).isEqualTo(new ReservationResponse(saved.id(), "브라운", "2023-08-05", "15:40"));
+        assertThat(saved).isEqualTo(new ReservationResponse(saved.id(), "브라운", "2023-08-05", createTime("15:40")));
 
         List<ReservationResponse> reservations = RestAssured.given().when().get("/reservations")
                 .then().statusCode(200).extract().jsonPath().getList(".", ReservationResponse.class);
@@ -91,7 +98,7 @@ public class MissionStepTest {
 
     @Test
     void 사단계() {
-        Map<String, String> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
         params.put("name", "브라운");
         params.put("date", "");
         params.put("time", "");
@@ -120,8 +127,8 @@ public class MissionStepTest {
     @ValueSource(strings = {" ", "\t"})
     void 필수값이_null이거나_공백이면_400을_반환한다(String value) {
         for (String field : List.of("name", "date", "time")) {
-            Map<String, String> params = new HashMap<>(Map.of(
-                    "name", "브라운", "date", "2023-08-05", "time", "15:40"));
+            Map<String, Object> params = new HashMap<>(Map.of(
+                    "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
             params.put(field, value);
 
             RestAssured.given().log().all()
@@ -142,8 +149,8 @@ public class MissionStepTest {
     @ParameterizedTest
     @ValueSource(strings = {"name", "date", "time"})
     void 필수값이_누락되면_400을_반환한다(String field) {
-        Map<String, String> params = new HashMap<>(Map.of(
-                "name", "브라운", "date", "2023-08-05", "time", "15:40"));
+        Map<String, Object> params = new HashMap<>(Map.of(
+                "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
         params.remove(field);
 
         RestAssured.given().log().all()
@@ -157,7 +164,7 @@ public class MissionStepTest {
     @Test
     void 없는_예약을_삭제해도_기존_예약은_유지된다() {
         ReservationResponse saved = createReservation(Map.of(
-                "name", "브라운", "date", "2023-08-05", "time", "15:40"))
+                "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()))
                 .then().statusCode(201).extract().as(ReservationResponse.class);
         RestAssured.given().when().delete("/reservations/" + Long.MAX_VALUE).then().statusCode(404);
         List<ReservationResponse> remaining = RestAssured.given().when().get("/reservations")
@@ -168,10 +175,10 @@ public class MissionStepTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"date, 2026-02-30, INVALID_DATE", "time, 25:00, INVALID_TIME"})
+    @CsvSource({"date, 2026-02-30, INVALID_DATE", "time, 25:00, INVALID_REQUEST"})
     void 존재하지_않는_날짜와_시간은_저장하지_않는다(String field, String value, String expectedCode) {
-        Map<String, String> params = new HashMap<>(Map.of(
-                "name", "브라운", "date", "2023-08-05", "time", "15:40"));
+        Map<String, Object> params = new HashMap<>(Map.of(
+                "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
         params.put(field, value);
         RestAssured.given().contentType(ContentType.JSON).body(params)
                 .when().post("/reservations")
@@ -183,7 +190,7 @@ public class MissionStepTest {
     @Test
     void 예약_오류의_코드와_메시지를_반환한다() {
         RestAssured.given().contentType(ContentType.JSON)
-                .body(Map.of("name", "", "date", "2023-08-05", "time", "15:40"))
+                .body(Map.of("name", "", "date", "2023-08-05", "time", createTime("15:40").id()))
                 .when().post("/reservations")
                 .then().statusCode(400).body("code", is("MISSING_NAME"))
                 .body("message", is("예약자 이름은 필수입니다."));
@@ -211,8 +218,8 @@ public class MissionStepTest {
 
     @Test
     void 육단계() {
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
-                "브라운", "2023-08-05", "15:40");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
+                "브라운", "2023-08-05", createTime("15:40").id());
         Integer count = jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class);
         List<ReservationResponse> reservations = RestAssured.given().when().get("/reservations")
                 .then().statusCode(200).extract().jsonPath().getList(".", ReservationResponse.class);
@@ -221,17 +228,17 @@ public class MissionStepTest {
 
     @Test
     void DB에서_조회한_예약의_이름과_날짜와_시간을_응답한다() {
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
-                "브라운", "2023-08-05", "15:40");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
+                "브라운", "2023-08-05", createTime("15:40").id());
         RestAssured.given().when().get("/reservations").then().statusCode(200)
                 .body("[0].name", is("브라운"))
                 .body("[0].date", is("2023-08-05"))
-                .body("[0].time", is("15:40"));
+                .body("[0].time.time", is("15:40"));
     }
 
     @Test
     void 칠단계() {
-        Response response = createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", "10:00"));
+        Response response = createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", createTime("10:00").id()));
         ReservationResponse saved = response.then().statusCode(201).extract().as(ReservationResponse.class);
         response.then().header("Location", "/reservations/" + saved.id());
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isEqualTo(1);
@@ -243,10 +250,10 @@ public class MissionStepTest {
 
     @Test
     void DB에_기존_예약이_있으면_새로_생성한_id를_응답한다() {
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
-                "기존 예약", "2023-08-05", "10:00");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
+                "기존 예약", "2023-08-05", createTime("10:00").id());
         Long existingId = jdbcTemplate.queryForObject("SELECT id FROM reservation", Long.class);
-        Response response = createReservation(Map.of("name", "새 예약", "date", "2023-08-05", "time", "15:40"));
+        Response response = createReservation(Map.of("name", "새 예약", "date", "2023-08-05", "time", createTime("15:40").id()));
         ReservationResponse saved = response.then().statusCode(201).extract().as(ReservationResponse.class);
         assertThat(saved.id()).isPositive().isNotEqualTo(existingId);
         response.then().header("Location", "/reservations/" + saved.id());
@@ -258,20 +265,20 @@ public class MissionStepTest {
     @Test
     void 잘못된_예약_요청은_DB에_저장되지_않는다() {
         RestAssured.given().contentType(ContentType.JSON)
-                .body(Map.of("name", "", "date", "2023-08-05", "time", "15:40"))
+                .body(Map.of("name", "", "date", "2023-08-05", "time", createTime("15:40").id()))
                 .when().post("/reservations")
                 .then().statusCode(400).body("code", is("MISSING_NAME"));
         RestAssured.given().contentType(ContentType.JSON)
-                .body(Map.of("name", "브라운", "date", "2026-02-30", "time", "15:40"))
+                .body(Map.of("name", "브라운", "date", "2026-02-30", "time", createTime("15:40").id()))
                 .when().post("/reservations")
                 .then().statusCode(400).body("code", is("INVALID_DATE"));
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isZero();
     }
     @Test
     void 이름이_255자면_허용하고_256자면_400을_반환한다() {
-        createReservation(Map.of("name", "가".repeat(255), "date", "2023-08-05", "time", "15:40"))
+        createReservation(Map.of("name", "가".repeat(255), "date", "2023-08-05", "time", createTime("15:40").id()))
                 .then().statusCode(201);
-        createReservation(Map.of("name", "가".repeat(256), "date", "2023-08-05", "time", "16:40"))
+        createReservation(Map.of("name", "가".repeat(256), "date", "2023-08-05", "time", createTime("16:40").id()))
                 .then().statusCode(400).body("code", is("NAME_TOO_LONG"));
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isEqualTo(1);
     }
@@ -279,7 +286,7 @@ public class MissionStepTest {
     @ParameterizedTest
     @CsvSource({"2000-01-01, 15:40", "2023-08-01, 08:59", "2023-08-01, 09:00"})
     void 과거와_현재_시각으로_새_예약을_만들_수_없다(String date, String time) {
-        createReservation(Map.of("name", "브라운", "date", date, "time", time))
+        createReservation(Map.of("name", "브라운", "date", date, "time", createTime(time).id()))
                 .then().statusCode(400).body("code", is("PAST_RESERVATION"));
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isZero();
     }
@@ -287,9 +294,9 @@ public class MissionStepTest {
     @ParameterizedTest
     @ValueSource(strings = {"15:40", "15:40:00", "15:40:00.000"})
     void 같은_날짜와_시각의_중복_예약은_409를_반환한다(String time) {
-        createReservation(Map.of("name", "첫번째", "date", "2023-08-05", "time", "15:40"))
+        createReservation(Map.of("name", "첫번째", "date", "2023-08-05", "time", createTime("15:40").id()))
                 .then().statusCode(201);
-        createReservation(Map.of("name", "두번째", "date", "2023-08-05", "time", time))
+        createReservation(Map.of("name", "두번째", "date", "2023-08-05", "time", createTime(time).id()))
                 .then().statusCode(409).body("code", is("DUPLICATE_RESERVATION"));
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isEqualTo(1);
     }
@@ -298,9 +305,10 @@ public class MissionStepTest {
     void 동시에_같은_예약을_생성해도_하나만_저장된다() throws Exception {
         var executor = Executors.newFixedThreadPool(2);
         CyclicBarrier start = new CyclicBarrier(2);
+        Long timeId = createTime("15:40").id();
         Callable<Integer> request = () -> {
             start.await(5, TimeUnit.SECONDS);
-            return createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", "15:40")).statusCode();
+            return createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", timeId)).statusCode();
         };
         try {
             var first = executor.submit(request);
@@ -316,10 +324,14 @@ public class MissionStepTest {
     @ParameterizedTest
     @ValueSource(strings = {"name", "date", "time"})
     void 저장된_데이터의_오류는_입력_오류가_아닌_500을_반환한다(String field) {
-        Map<String, String> values = new HashMap<>(Map.of(
-                "name", "브라운", "date", "2023-08-05", "time", "15:40"));
-        values.put(field, switch (field) { case "name" -> " "; case "date" -> "2023/08/05"; default -> "25:00"; });
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
+        Map<String, Object> values = new HashMap<>(Map.of(
+                "name", "브라운", "date", "2023-08-05", "time", createTime("15:40").id()));
+        if (field.equals("time")) {
+            jdbcTemplate.update("UPDATE time SET time = ? WHERE id = ?", "25:00", values.get("time"));
+        } else {
+            values.put(field, field.equals("name") ? " " : "2023/08/05");
+        }
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
                 values.get("name"), values.get("date"), values.get("time"));
         RestAssured.given().when().get("/reservations").then().statusCode(500).body("code", is("INTERNAL_ERROR"));
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isEqualTo(1);
@@ -327,14 +339,15 @@ public class MissionStepTest {
 
     @Test
     void 과거에_저장된_예약은_조회할_수_있다() {
-        jdbcTemplate.update("INSERT INTO reservation (name, date, time) VALUES (?, ?, ?)",
-                "브라운", "2000-01-01", "15:40");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
+                "브라운", "2000-01-01", createTime("15:40").id());
         RestAssured.given().when().get("/reservations").then().statusCode(200)
                 .body("[0].date", is("2000-01-01"));
     }
 
     @Test
-    @Sql(statements = "ALTER TABLE time ALTER COLUMN id RESTART WITH 1")
+    @Sql(statements = {"DELETE FROM reservation", "DELETE FROM time",
+            "ALTER TABLE time ALTER COLUMN id RESTART WITH 1"})
     void 팔단계() {
         Map<String, String> params = new HashMap<>();
         params.put("time", "10:00");
@@ -359,7 +372,139 @@ public class MissionStepTest {
                 .statusCode(204);
     }
 
-    private Response createReservation(Map<String, String> params) {
+    @Test
+    void 구단계() {
+        Map<String, String> reservation = new HashMap<>();
+        reservation.put("name", "브라운");
+        reservation.put("date", "2023-08-05");
+        reservation.put("time", "10:00");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(reservation)
+                .when().post("/reservations")
+                .then().log().all()
+                .statusCode(400);
+    }
+
+    @Test
+    void 십단계() {
+        boolean isJdbcTemplateInjected = false;
+
+        for (Field field : reservationController.getClass().getDeclaredFields()) {
+            if (field.getType().equals(JdbcTemplate.class)) {
+                isJdbcTemplateInjected = true;
+                break;
+            }
+        }
+
+        assertThat(isJdbcTemplateInjected).isFalse();
+    }
+
+    @Test
+    void 시간_관리_화면을_열_수_있다() {
+        RestAssured.given().when().get("/time").then().statusCode(200);
+    }
+
+    @Test
+    void 시간_생성은_실제_id를_반환하고_없는_시간_삭제는_404다() {
+        TimeResponse first = createTime("10:00");
+        Response response = RestAssured.given().contentType(ContentType.JSON)
+                .body(Map.of("time", "18:00")).when().post("/times");
+        TimeResponse second = response.then().statusCode(201).extract().as(TimeResponse.class);
+        assertThat(second.id()).isPositive().isNotEqualTo(first.id());
+        response.then().header("Location", "/times/" + second.id());
+        RestAssured.given().when().delete("/times/" + second.id()).then().statusCode(204);
+        RestAssured.given().when().delete("/times/" + second.id()).then().statusCode(404)
+                .body("code", is("TIME_NOT_FOUND"));
+        RestAssured.given().when().get("/times").then().statusCode(200).body("size()", is(1));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "25:00", "15:60"})
+    void 잘못된_시간은_등록되지_않는다(String value) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("time", value);
+        RestAssured.given().contentType(ContentType.JSON).body(params).when().post("/times")
+                .then().statusCode(400);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM time", Integer.class)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"15:40", "15:40:00", "15:40:00.000"})
+    void 같은_시각은_다른_시간_id로_등록할_수_없다(String value) {
+        createTime("15:40");
+        RestAssured.given().contentType(ContentType.JSON).body(Map.of("time", value)).when().post("/times")
+                .then().statusCode(409).body("code", is("DUPLICATE_TIME"));
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM time", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void 저장된_시간_오류는_500을_반환한다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "25:00");
+        RestAssured.given().when().get("/times").then().statusCode(500).body("code", is("INTERNAL_ERROR"));
+    }
+
+    @Test
+    void 예약에서_사용하는_시간은_예약_삭제_후에_삭제할_수_있다() {
+        Long timeId = createTime("15:40").id();
+        ReservationResponse saved = createReservation(Map.of(
+                "name", "브라운", "date", "2023-08-05", "time", timeId))
+                .then().statusCode(201).extract().as(ReservationResponse.class);
+        RestAssured.given().when().delete("/times/" + timeId).then().statusCode(409)
+                .body("code", is("TIME_IN_USE"));
+        RestAssured.given().when().get("/reservations").then().statusCode(200)
+                .body("[0].time.id", is(timeId.intValue())).body("[0].time.time", is("15:40"));
+        RestAssured.given().when().delete("/reservations/" + saved.id()).then().statusCode(204);
+        RestAssured.given().when().delete("/times/" + timeId).then().statusCode(204);
+    }
+
+    @Test
+    void 등록되지_않은_시간_id로_예약을_만들_수_없다() {
+        createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", Long.MAX_VALUE))
+                .then().statusCode(404).body("code", is("TIME_NOT_FOUND"));
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10:00", "0", "-1", "1.5"})
+    void 유효하지_않은_시간_id는_400을_반환한다(String value) {
+        createTime("10:00");
+        createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", value))
+                .then().statusCode(400);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reservation", Integer.class)).isZero();
+    }
+
+    @Test
+    void 소수인_시간_id를_정수로_변환해_예약하지_않는다() {
+        Long id = createTime("15:40").id();
+        createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", id + 0.5))
+                .then().statusCode(400).body("code", is("INVALID_REQUEST"));
+    }
+
+    @Test
+    void 화면이_보내는_문자열_시간_id로_예약할_수_있다() {
+        Long id = createTime("15:40").id();
+        createReservation(Map.of("name", "브라운", "date", "2023-08-05", "time", id.toString()))
+                .then().statusCode(201).body("time.id", is(id.intValue())).body("time.time", is("15:40"));
+    }
+
+    private TimeResponse createTime(String value) {
+        String normalized = LocalTime.parse(value).toString();
+        List<TimeResponse> times = RestAssured.given().when().get("/times")
+                .then().statusCode(200).extract().jsonPath().getList(".", TimeResponse.class);
+        for (TimeResponse time : times) {
+            if (time.time().equals(normalized)) {
+                return time;
+            }
+        }
+        return RestAssured.given().contentType(ContentType.JSON)
+                .body(Map.of("time", value)).when().post("/times")
+                .then().statusCode(201).extract().as(TimeResponse.class);
+    }
+
+    private Response createReservation(Map<String, Object> params) {
         return RestAssured.given().contentType(ContentType.JSON).body(params).when().post("/reservations");
     }
 }

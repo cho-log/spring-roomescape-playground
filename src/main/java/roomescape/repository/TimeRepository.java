@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.dao.DataRetrievalFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -62,6 +63,18 @@ public class TimeRepository {
     }
 
     public boolean deleteById(Long id) {
-        return jdbcTemplate.update("DELETE FROM time WHERE id = ?", id) > 0;
+        try {
+            return jdbcTemplate.update("DELETE FROM time WHERE id = ?", id) > 0;
+        } catch (DataIntegrityViolationException exception) {
+            if (isUsedByReservation(id)) {
+                throw new ReservationException(ErrorCode.TIME_IN_USE);
+            }
+            throw exception;
+        }
+    }
+
+    private boolean isUsedByReservation(Long id) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM reservation WHERE time_id = ?)", Boolean.class, id));
     }
 }
