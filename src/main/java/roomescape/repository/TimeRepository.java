@@ -3,6 +3,7 @@ package roomescape.repository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -18,6 +19,12 @@ import java.util.Optional;
 
 @Repository
 public class TimeRepository {
+    private static final RowMapper<Time> TIME_ROW_MAPPER =
+            (resultSet, rowNum) -> Time.restore(
+                    resultSet.getLong("id"),
+                    resultSet.getObject("time", LocalTime.class)
+            );
+
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
@@ -31,26 +38,14 @@ public class TimeRepository {
     public List<Time> findAll() {
         String sql = "SELECT id, time FROM time ORDER BY time ASC";
 
-        return jdbcTemplate.query(
-                sql,
-                (resultSet, rowNum) -> Time.restore(
-                        resultSet.getLong("id"),
-                        resultSet.getObject("time", LocalTime.class)
-                )
-        );
+        return jdbcTemplate.query(sql, TIME_ROW_MAPPER);
     }
 
     public Optional<Time> findById(long id) {
         String sql = "SELECT id, time FROM time WHERE id = ?";
 
-        return jdbcTemplate.query(
-                sql,
-                (resultSet, rowNum) -> Time.restore(
-                        resultSet.getLong("id"),
-                        resultSet.getObject("time", LocalTime.class)
-                ),
-                id
-        ).stream().findFirst();
+        return jdbcTemplate.query(sql, TIME_ROW_MAPPER, id)
+                           .stream().findFirst();
     }
 
     public Time save(Time time) {
