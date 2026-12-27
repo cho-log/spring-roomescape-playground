@@ -79,4 +79,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                              .body(new ErrorResponse(e.getMessage(), Map.of()));
     }
+
+    @ExceptionHandler(InvalidTimeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTimeException(InvalidTimeException e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                             .body(new ErrorResponse("서버 내부 오류가 발생했습니다.", Map.of()));
+    }
 }

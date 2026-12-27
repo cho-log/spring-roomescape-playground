@@ -26,14 +26,7 @@ public class Time {
     }
 
     public static Time restore(long id, LocalTime time) {
-        validateId(id);
         return new Time(id, time);
-    }
-
-    private static void validateId(long id) {
-        if (id <= 0) {
-            throw new InvalidTimeException("시간 ID는 양수여야 합니다.");
-        }
     }
 
     public Long getId() {
