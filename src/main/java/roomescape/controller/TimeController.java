@@ -20,8 +20,8 @@ import java.util.List;
 public class TimeController {
     private final TimeService timeService;
 
-    public TimeController(TimeService theTimeService) {
-        this.timeService = theTimeService;
+    public TimeController(TimeService timeService) {
+        this.timeService = timeService;
     }
 
     @GetMapping("/times")
