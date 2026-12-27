@@ -12,7 +12,6 @@ import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.TimeInUseException;
 import roomescape.exception.TimeNotFoundException;
 
-import javax.sql.DataSource;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +21,9 @@ public class TimeRepository {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    public TimeRepository(DataSource dataSource) {
-        this.jdbcTemplate = new JdbcTemplate(dataSource);
-        this.simpleJdbcInsert = new SimpleJdbcInsert(dataSource)
+    public TimeRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("time")
                 .usingGeneratedKeyColumns("id");
     }
