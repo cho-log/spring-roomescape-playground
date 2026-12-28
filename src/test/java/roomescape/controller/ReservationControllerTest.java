@@ -17,6 +17,14 @@ import static org.hamcrest.CoreMatchers.is;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 public class ReservationControllerTest {
+    @Test
+    void 존재하지_않는_예약을_삭제하면_404를_반환한다() {
+        RestAssured.given()
+                   .when().delete("/reservations/999")
+                   .then().statusCode(404)
+                   .body("message", is("예약을 찾을 수 없습니다."));
+    }
+
     private long createTime() {
         return RestAssured.given()
                           .contentType(ContentType.JSON)

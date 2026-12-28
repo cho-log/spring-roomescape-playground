@@ -9,12 +9,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateReservationException;
-import roomescape.exception.ReservationNotFoundException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @JdbcTest
@@ -32,10 +32,8 @@ public class ReservationRepositoryTest {
     private static final LocalDateTime NOW = LocalDateTime.now();
 
     @Test
-    void 존재하지_않는_예약을_삭제하면_예외가_발생한다() {
-        assertThatThrownBy(() -> reservationRepository.deleteById(Long.MAX_VALUE))
-                .isInstanceOf(ReservationNotFoundException.class)
-                .hasMessage("존재하지 않는 예약입니다. id: " + Long.MAX_VALUE);
+    void 존재하지_않는_예약을_삭제하면_0을_반환한다() {
+        assertThat(reservationRepository.deleteById(Long.MAX_VALUE)).isZero();
     }
 
     @Test

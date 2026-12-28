@@ -9,7 +9,6 @@ import org.springframework.stereotype.Repository;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateReservationException;
-import roomescape.exception.ReservationNotFoundException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -78,13 +77,9 @@ public class ReservationRepository {
         }
     }
 
-    public void deleteById(long id) {
+    public int deleteById(long id) {
         String sql = "DELETE FROM reservation WHERE id = ?";
-        int count = jdbcTemplate.update(sql, id);
-
-        if (count == 0) {
-            throw new ReservationNotFoundException(id);
-        }
+        return jdbcTemplate.update(sql, id);
     }
 
     public boolean existsByTimeId(long timeId) {

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
 import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.TimeInUseException;
-import roomescape.exception.TimeNotFoundException;
 
 import java.time.LocalTime;
 import java.util.List;
@@ -62,15 +61,11 @@ public class TimeRepository {
         }
     }
 
-    public void deleteById(long id) {
+    public int deleteById(long id) {
         String sql = "DELETE FROM time WHERE id = ?";
 
         try {
-            int count = jdbcTemplate.update(sql, id);
-
-            if (count == 0) {
-                throw new TimeNotFoundException(id);
-            }
+            return jdbcTemplate.update(sql, id);
         } catch (DataIntegrityViolationException e) {
             throw new TimeInUseException(id);
         }

@@ -108,6 +108,7 @@ public class TimeControllerTest {
     void 존재하지_않는_예약_시간을_삭제하면_404를_반환한다() {
         RestAssured.given()
                    .when().delete("/times/999")
-                   .then().statusCode(404);
+                   .then().statusCode(404)
+                   .body("message", is("해당 시간을 찾을 수 없습니다."));
     }
 }

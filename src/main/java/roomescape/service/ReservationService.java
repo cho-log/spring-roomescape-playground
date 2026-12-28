@@ -3,6 +3,7 @@ package roomescape.service;
 import org.springframework.stereotype.Service;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
+import roomescape.exception.ReservationNotFoundException;
 import roomescape.exception.TimeNotFoundException;
 import roomescape.repository.ReservationRepository;
 import roomescape.repository.TimeRepository;
@@ -38,6 +39,9 @@ public class ReservationService {
     }
 
     public void deleteById(Long id) {
-        reservationRepository.deleteById(id);
+        int deletedCount = reservationRepository.deleteById(id);
+        if (deletedCount == 0) {
+            throw new ReservationNotFoundException(id);
+        }
     }
 }
