@@ -3,7 +3,7 @@ package roomescape.exception;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import roomescape.dto.ErrorResponse;
+import roomescape.controller.dto.ErrorResponse;
 
 import java.util.Map;
 
