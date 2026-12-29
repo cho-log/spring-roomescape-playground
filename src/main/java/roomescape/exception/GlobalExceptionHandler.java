@@ -35,4 +35,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(404).body(new ErrorResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(DuplicateTimeException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateTime(DuplicateTimeException e) {
+        return ResponseEntity.status(409).body(new ErrorResponse(e.getMessage()));
+    }
+
 }
