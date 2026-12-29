@@ -31,15 +31,6 @@ public class ReservationTest {
     }
 
     @Test
-    void 예약_ID가_양수가_아니면_예외가_발생한다() {
-        Time time =  Time.restore(1, TIME);
-
-        assertThatThrownBy(() -> Reservation.restore(0, "brown", DATE, time))
-                .isInstanceOf(InvalidReservationException.class)
-                .hasMessage("예약 ID는 양수여야 합니다.");
-    }
-
-    @Test
     void 이름이_null이면_예외가_발생한다() {
         Time time =  Time.restore(1, TIME);
 

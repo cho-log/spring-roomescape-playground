@@ -16,8 +16,8 @@ import java.util.Map;
 public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidReservationException.class)
     public ResponseEntity<ErrorResponse> handleInvalidReservationException(InvalidReservationException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                             .body(new ErrorResponse(e.getMessage(), Map.of()));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                             .body(new ErrorResponse("서버 내부 오류가 발생했습니다.", Map.of()));
     }
 
     @ExceptionHandler(ReservationNotFoundException.class)

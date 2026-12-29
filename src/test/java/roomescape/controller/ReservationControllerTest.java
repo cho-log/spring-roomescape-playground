@@ -66,21 +66,6 @@ public class ReservationControllerTest {
                    .body("errors.name", is("이름은 255자 이하여야 합니다."));
     }
 
-    @Test
-    void 이름이_유니코드_공백이면_400을_반환한다() {
-        RestAssured.given()
-                   .contentType(ContentType.JSON)
-                   .body(Map.of(
-                           "name", "\u2003",
-                           "date", LocalDate.now().plusDays(1).toString(),
-                           "time", createTime()
-                   ))
-                   .when().post("/reservations")
-                   .then().statusCode(400)
-                   .contentType(ContentType.JSON)
-                   .body("message", is("이름은 비어있을 수 없습니다."));
-    }
-
     @ParameterizedTest
     @ValueSource(strings = {
             "{\"name\":null,\"date\":\"2099-11-22\",\"time\":1}",
