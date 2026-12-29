@@ -20,14 +20,14 @@ public class TimeService {
     }
 
     public List<Time> findAll() {
-        return timeRepository.selectAll();
+        return timeRepository.findAll();
     }
 
     public Time create(String time) {
         if (timeRepository.existsByTime(time)) {
             throw new DuplicateTimeException();
         }
-        return timeRepository.insert(time);
+        return timeRepository.save(time);
     }
 
     public void delete(long id) {

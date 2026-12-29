@@ -31,7 +31,7 @@ public class ReservationRepository {
         );
     }
 
-    public List<Reservation> selectAll() {
+    public List<Reservation> findAll() {
         String sql = """
                 SELECT
                     r.id as reservation_id,
@@ -45,7 +45,7 @@ public class ReservationRepository {
         return jdbcTemplate.query(sql, reservationRowMapper());
     }
 
-    public Reservation insert(Reservation reservation) {
+    public Reservation save(Reservation reservation) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("name", reservation.getName());
         parameters.put("date", reservation.getDate());

@@ -24,7 +24,7 @@ public class ReservationService {
     }
 
     public List<Reservation> findAll() {
-        return reservationRepository.selectAll();
+        return reservationRepository.findAll();
     }
 
     public Reservation create(String name, LocalDate date, Long timeId) {
@@ -37,7 +37,7 @@ public class ReservationService {
             throw new DuplicateReservationException();
         }
         Reservation reservation = new Reservation(null, name, date.toString(), time);
-        return reservationRepository.insert(reservation);
+        return reservationRepository.save(reservation);
     }
 
     public void delete(long id) {

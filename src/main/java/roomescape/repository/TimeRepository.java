@@ -29,14 +29,14 @@ public class TimeRepository {
         );
     }
 
-    public Time insert(String time) {
+    public Time save(String time) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("time", time);
         Long newId = insertTime.executeAndReturnKey(parameters).longValue();
         return new Time(newId, time);
     }
 
-    public List<Time> selectAll() {
+    public List<Time> findAll() {
         String sql = "SELECT id, time FROM time";
         return jdbcTemplate.query(sql, timeRowMapper());
     }
