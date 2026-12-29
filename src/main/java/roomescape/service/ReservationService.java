@@ -1,12 +1,10 @@
 package roomescape.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import roomescape.dto.ReservationRequest;
-import roomescape.dto.ReservationResponse;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.InvalidReservationException;
 import roomescape.exception.NotFoundReservationException;
@@ -26,21 +24,18 @@ public class ReservationService {
         this.timeRepository = timeRepository;
     }
 
-    public List<ReservationResponse> findAll() {
-        return reservationRepository.findAll()
-                .stream()
-                .map(ReservationResponse::from)
-                .toList();
+    public List<Reservation> findAll() {
+        return reservationRepository.findAll();
     }
 
-    public ReservationResponse create(ReservationRequest reservationRequest) {
-        if (reservationRequest.time() == null) {
+    public Reservation create(String name, LocalDate date, Long timeId) {
+        if (timeId == null) {
             throw new InvalidReservationException("이름, 날짜, 시간은 비어 있을 수 없습니다.");
         }
 
-        Time time = timeRepository.findById(reservationRequest.time())
+        Time time = timeRepository.findById(timeId)
                 .orElseThrow(() -> new NotFoundReservationException("시간이 존재하지 않습니다."));
-        Reservation reservation = reservationRequest.toEntity(time);
+        Reservation reservation = new Reservation(name, date, time);
 
         if (!reservation.isAfter(LocalDateTime.now())) {
             throw new PastReservationException("현재 이후의 날짜와 시간으로만 예약할 수 있습니다.");
@@ -51,8 +46,7 @@ public class ReservationService {
         }
 
         try {
-            Reservation savedReservation = reservationRepository.save(reservation);
-            return ReservationResponse.from(savedReservation);
+            return reservationRepository.save(reservation);
         } catch (DuplicateKeyException exception) {
             throw new DuplicateReservationException("이미 예약된 날짜와 시간입니다.");
         }
