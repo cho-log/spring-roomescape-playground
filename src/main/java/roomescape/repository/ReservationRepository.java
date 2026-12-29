@@ -83,6 +83,15 @@ public class ReservationRepository {
                 .findFirst();
     }
 
+    public boolean existsByTimeId(Long timeId) {
+        int count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM reservation WHERE time_id = ?",
+                Integer.class,
+                timeId
+        );
+        return count > 0;
+    }
+
     public int deleteById(long id) {
         return jdbcTemplate.update("DELETE FROM reservation WHERE id = ?", id);
     }

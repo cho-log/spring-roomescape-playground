@@ -2,20 +2,25 @@ package roomescape.service;
 
 import java.time.LocalTime;
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
+import roomescape.exception.TimeInUseException;
 import roomescape.model.Time;
+import roomescape.repository.ReservationRepository;
 import roomescape.repository.TimeRepository;
 
 @Service
 public class TimeService {
 
     private final TimeRepository timeRepository;
+    private final ReservationRepository reservationRepository;
 
-    public TimeService(TimeRepository timeRepository) {
+    public TimeService(TimeRepository timeRepository, ReservationRepository reservationRepository) {
         this.timeRepository = timeRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     public Time create(LocalTime value) {
@@ -36,9 +41,17 @@ public class TimeService {
     }
 
     public void delete(Long id) {
-        int deletedCount = timeRepository.deleteById(id);
-        if (deletedCount == 0) {
-            throw new NotFoundReservationException("시간이 존재하지 않습니다.");
+        if (reservationRepository.existsByTimeId(id)) {
+            throw new TimeInUseException("예약이 있는 시간은 삭제할 수 없습니다.");
+        }
+
+        try {
+            int deletedCount = timeRepository.deleteById(id);
+            if (deletedCount == 0) {
+                throw new NotFoundReservationException("시간이 존재하지 않습니다.");
+            }
+        } catch (DataIntegrityViolationException exception) {
+            throw new TimeInUseException("예약이 있는 시간은 삭제할 수 없습니다.");
         }
     }
 }
