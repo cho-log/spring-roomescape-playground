@@ -1,30 +1,48 @@
 package roomescape.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
+import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.PastReservationException;
 import roomescape.model.Reservation;
+import roomescape.model.Time;
 import roomescape.repository.ReservationRepository;
+import roomescape.repository.TimeRepository;
 
 @Service
 public class ReservationService {
     private final ReservationRepository reservationRepository;
+    private final TimeRepository timeRepository;
 
-    public ReservationService(ReservationRepository reservationRepository) {
+    public ReservationService(ReservationRepository reservationRepository,
+                              TimeRepository timeRepository) {
         this.reservationRepository = reservationRepository;
+        this.timeRepository = timeRepository;
     }
 
     public List<Reservation> findAll() {
-        return reservationRepository.selectAll();
+        return reservationRepository.findAll();
     }
 
-    public Reservation create(String name, String date, String time) {
-        return reservationRepository.insert(name, date, time);
+    public Reservation create(String name, LocalDate date, Long timeId) {
+        if (date.isBefore(LocalDate.now())) {
+            throw new PastReservationException();
+        }
+        Time time = timeRepository.findById(timeId)
+                .orElseThrow(NotFoundTimeException::new);
+        if (reservationRepository.existsByDateAndTimeId(date.toString(), timeId)) {
+            throw new DuplicateReservationException();
+        }
+        Reservation reservation = new Reservation(null, name, date.toString(), time);
+        return reservationRepository.save(reservation);
     }
 
     public void delete(long id) {
-        int removed = reservationRepository.delete(id);
-        if (removed == 0) {
+        boolean deleted = reservationRepository.delete(id);
+        if (!deleted) {
             throw new NotFoundReservationException();
         }
     }
