@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import java.time.LocalDate;
-import roomescape.domain.Reservation;
-import roomescape.domain.Time;
 
 @GroupSequence({ReservationRequest.class, ReservationRequest.PatternCheck.class, ReservationRequest.SizeCheck.class})
 public record ReservationRequest(
@@ -25,9 +22,5 @@ public record ReservationRequest(
     }
 
     interface SizeCheck {
-    }
-
-    public Reservation toEntity(Time time) {
-        return new Reservation(name, LocalDate.parse(date), time);
     }
 }

@@ -3,8 +3,6 @@ package roomescape.dto;
 import jakarta.validation.GroupSequence;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import java.time.LocalTime;
-import roomescape.domain.Time;
 
 @GroupSequence({TimeRequest.class, TimeRequest.PatternCheck.class})
 public record TimeRequest(
@@ -13,9 +11,5 @@ public record TimeRequest(
         String time) {
 
     interface PatternCheck {
-    }
-
-    public Time toEntity() {
-        return new Time(LocalTime.parse(time));
     }
 }

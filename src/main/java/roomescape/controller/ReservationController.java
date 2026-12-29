@@ -2,6 +2,7 @@ package roomescape.controller;
 
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import roomescape.domain.Reservation;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
 import roomescape.service.ReservationService;
@@ -24,18 +26,22 @@ public class ReservationController {
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request) {
-        ReservationResponse response = reservationService.create(request);
-        return ResponseEntity.created(URI.create("/reservations/" + response.id())).body(response);
+        Reservation reservation = reservationService.create(
+                request.name(), LocalDate.parse(request.date()), request.time());
+        return ResponseEntity.created(URI.create("/reservations/" + reservation.getId()))
+                .body(ReservationResponse.from(reservation));
     }
 
     @GetMapping("/reservations")
     public List<ReservationResponse> getReservations() {
-        return reservationService.findAll();
+        return reservationService.findAll().stream()
+                .map(ReservationResponse::from)
+                .toList();
     }
 
     @GetMapping("/reservations/{id}")
     public ReservationResponse getReservation(@PathVariable("id") Long id) {
-        return reservationService.findById(id);
+        return ReservationResponse.from(reservationService.findById(id));
     }
 
     @DeleteMapping("/reservations/{id}")
