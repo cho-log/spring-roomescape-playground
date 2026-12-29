@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import roomescape.dto.TimeDto;
+import roomescape.dto.TimeRequest;
 import roomescape.model.Time;
 import roomescape.service.TimeService;
 
@@ -30,8 +30,8 @@ public class TimeController {
     }
 
     @PostMapping
-    public ResponseEntity<Time> create(@Valid @RequestBody TimeDto timeDto) {
-        Time saved = timeService.create(timeDto.time());
+    public ResponseEntity<Time> create(@Valid @RequestBody TimeRequest timeRequest) {
+        Time saved = timeService.create(timeRequest.time());
         return ResponseEntity.created(URI.create("/times/" + saved.getId())).body(saved);
     }
 

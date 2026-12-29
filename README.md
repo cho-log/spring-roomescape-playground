@@ -68,11 +68,12 @@ src
 │   │       │   ├── TimeController.java
 │   │       │   └── ViewController.java
 │   │       ├── dto
-│   │       │   ├── ReservationDto.java
-│   │       │   └── TimeDto.java
+│   │       │   ├── ReservationRequest.java
+│   │       │   └── TimeRequest.java
 │   │       ├── exception
 │   │       │   ├── DuplicateReservationException.java
 │   │       │   ├── DuplicateTimeException.java
+│   │       │   ├── NotFoundException.java
 │   │       │   ├── NotFoundReservationException.java
 │   │       │   ├── NotFoundTimeException.java
 │   │       │   ├── PastReservationException.java
