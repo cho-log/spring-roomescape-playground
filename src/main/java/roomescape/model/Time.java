@@ -1,16 +1,18 @@
 package roomescape.model;
 
+import java.time.LocalTime;
+
 public class Time {
 
     private final Long id;
-    private final String time;
+    private final LocalTime time;
 
-    public Time(Long id, String time) {
+    public Time(Long id, LocalTime time) {
         this.id = id;
         this.time = time;
     }
 
-    public Time(String time) {
+    public Time(LocalTime time) {
         this(null, time);
     }
 
@@ -18,7 +20,7 @@ public class Time {
         return id;
     }
 
-    public String getTime() {
+    public LocalTime getTime() {
         return time;
     }
 }

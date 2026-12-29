@@ -1,6 +1,7 @@
 package roomescape.repository;
 
 import java.sql.PreparedStatement;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,7 +18,7 @@ public class TimeRepository {
 
     private final RowMapper<Time> rowMapper = (rs, rowNum) -> new Time(
             rs.getLong("id"),
-            rs.getString("time")
+            rs.getObject("time", LocalTime.class)
     );
 
     public TimeRepository(JdbcTemplate jdbcTemplate) {
@@ -30,7 +31,7 @@ public class TimeRepository {
 
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
-            ps.setString(1, time.getTime());
+            ps.setObject(1, time.getTime());
             return ps;
         }, keyHolder);
 

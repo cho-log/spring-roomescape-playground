@@ -2,6 +2,7 @@ package roomescape.repository;
 
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,7 +21,7 @@ public class ReservationRepository {
             resultSet.getLong("reservation_id"),
             resultSet.getString("name"),
             resultSet.getObject("date", LocalDate.class),
-            new Time(resultSet.getLong("time_id"), resultSet.getString("time_value"))
+            new Time(resultSet.getLong("time_id"), resultSet.getObject("time_value", LocalTime.class))
     );
 
     public ReservationRepository(JdbcTemplate jdbcTemplate) {
