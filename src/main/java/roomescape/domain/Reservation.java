@@ -54,15 +54,7 @@ public class Reservation {
     }
 
     public static Reservation restore(long id, String name, LocalDate date, Time time) {
-        validateId(id);
-
         return new Reservation(id, name, date, time);
-    }
-
-    private static void validateId(long id) {
-        if (id <= 0) {
-            throw new InvalidReservationException("예약 ID는 양수여야 합니다.");
-        }
     }
 
     public Long getId() {
