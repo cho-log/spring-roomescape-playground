@@ -26,10 +26,10 @@ class TimeServiceTest {
 
     @Test
     void 이미_있는_시간을_추가하면_예외가_발생한다() {
-        TimeRequest request = new TimeRequest(LocalTime.of(10, 0));
-        timeService.create(request);
+        LocalTime tenOClock = LocalTime.of(10, 0);
+        timeService.create(tenOClock);
 
-        assertThatThrownBy(() -> timeService.create(request))
+        assertThatThrownBy(() -> timeService.create(tenOClock))
                 .isInstanceOf(DuplicateReservationException.class);
     }
 }
