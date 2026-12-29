@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ class ReservationServiceTest {
 
     @Test
     void 지난_날짜로_예약하면_예외가_발생한다() {
-        Time time = timeRepository.save(new Time("10:00"));
+        Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
         ReservationRequest request = new ReservationRequest(
                 "브라운", LocalDate.now().minusDays(1), time.getId());
 
@@ -53,7 +54,7 @@ class ReservationServiceTest {
         LocalDateTime oneSecondAgo = LocalDateTime.now()
                 .minusSeconds(1)
                 .truncatedTo(ChronoUnit.SECONDS);
-        Time time = timeRepository.save(new Time(oneSecondAgo.toLocalTime().toString()));
+        Time time = timeRepository.save(new Time(oneSecondAgo.toLocalTime()));
         ReservationRequest request = new ReservationRequest(
                 "브라운", oneSecondAgo.toLocalDate(), time.getId());
 
@@ -63,7 +64,7 @@ class ReservationServiceTest {
 
     @Test
     void 이미_예약된_날짜와_시간으로_예약하면_예외가_발생한다() {
-        Time time = timeRepository.save(new Time("10:00"));
+        Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
         ReservationRequest request = new ReservationRequest(
                 "브라운", LocalDate.now().plusDays(1), time.getId());
         reservationService.create(request);
