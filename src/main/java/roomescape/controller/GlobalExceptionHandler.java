@@ -8,8 +8,11 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import roomescape.exception.DuplicateReservationException;
+import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.PastReservationException;
 import roomescape.exception.TimeInUseException;
 
 @RestControllerAdvice
@@ -36,5 +39,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleTimeInUseException(TimeInUseException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
-}
 
+    @ExceptionHandler(DuplicateTimeException.class)
+    public ResponseEntity<String> handleDuplicateTimeException(DuplicateTimeException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateReservationException.class)
+    public ResponseEntity<String> handleDuplicateReservationException(DuplicateReservationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
+
+    @ExceptionHandler(PastReservationException.class)
+    public ResponseEntity<String> handlePastReservationException(PastReservationException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
+}

@@ -1,9 +1,12 @@
 package roomescape.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.PastReservationException;
 import roomescape.model.Reservation;
 import roomescape.model.Time;
 import roomescape.repository.ReservationRepository;
@@ -24,10 +27,16 @@ public class ReservationService {
         return reservationRepository.selectAll();
     }
 
-    public Reservation create(String name, String date, Long timeId) {
+    public Reservation create(String name, LocalDate date, Long timeId) {
+        if (date.isBefore(LocalDate.now())) {
+            throw new PastReservationException();
+        }
         Time time = timeRepository.findById(timeId)
                 .orElseThrow(NotFoundTimeException::new);
-        return reservationRepository.insert(name, date, time);
+        if (reservationRepository.existsByDateAndTimeId(date.toString(), timeId)) {
+            throw new DuplicateReservationException();
+        }
+        return reservationRepository.insert(name, date.toString(), time);
     }
 
     public void delete(long id) {

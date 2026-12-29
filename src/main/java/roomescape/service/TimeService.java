@@ -2,6 +2,7 @@ package roomescape.service;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
+import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.NotFoundTimeException;
 import roomescape.exception.TimeInUseException;
 import roomescape.model.Time;
@@ -23,6 +24,9 @@ public class TimeService {
     }
 
     public Time create(String time) {
+        if (timeRepository.existsByTime(time)) {
+            throw new DuplicateTimeException();
+        }
         return timeRepository.insert(time);
     }
 

@@ -9,6 +9,7 @@ import io.restassured.http.ContentType;
 import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,7 @@ public class MissionStepTest {
         Map<String, String> params = new HashMap<>();
         jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "15:40");
         params.put("name", "브라운");
-        params.put("date", "2023-08-05");
+        params.put("date", LocalDate.now().plusDays(1).toString());
         params.put("time", "1");
 
         RestAssured.given().log().all()
@@ -140,7 +141,7 @@ public class MissionStepTest {
         Map<String, String> params = new HashMap<>();
         jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
         params.put("name", "브라운");
-        params.put("date", "2023-08-05");
+        params.put("date", LocalDate.now().plusDays(1).toString());
         params.put("time", "1");
 
         RestAssured.given().log().all()
@@ -233,5 +234,68 @@ public class MissionStepTest {
 
         Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM time", Integer.class);
         assertThat(count).isEqualTo(1);
+    }
+
+    @Test
+    void 이미_등록된_시간은_다시_등록할_수_없다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+
+        Map<String, String> params = new HashMap<>();
+        params.put("time", "10:00");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/times")
+                .then().log().all()
+                .statusCode(409)
+                .body(is("이미 등록된 시간입니다."));
+
+        Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM time", Integer.class);
+        assertThat(count).isEqualTo(1);
+    }
+
+    @Test
+    void 같은_날짜와_시간에는_한_팀만_예약할_수_있다() {
+        String date = LocalDate.now().plusDays(1).toString();
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)", "브라운", date, 1);
+
+        Map<String, String> params = new HashMap<>();
+        params.put("name", "네오");
+        params.put("date", date);
+        params.put("time", "1");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/reservations")
+                .then().log().all()
+                .statusCode(409)
+                .body(is("이미 예약된 시간입니다."));
+
+        Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM reservation", Integer.class);
+        assertThat(count).isEqualTo(1);
+    }
+
+    @Test
+    void 지난_날짜는_예약할_수_없다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+
+        Map<String, String> params = new HashMap<>();
+        params.put("name", "브라운");
+        params.put("date", LocalDate.now().minusDays(1).toString());
+        params.put("time", "1");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/reservations")
+                .then().log().all()
+                .statusCode(400)
+                .body(is("지난 날짜는 예약할 수 없습니다."));
+
+        Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM reservation", Integer.class);
+        assertThat(count).isEqualTo(0);
     }
 }

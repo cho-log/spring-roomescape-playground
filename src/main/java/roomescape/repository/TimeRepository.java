@@ -50,4 +50,9 @@ public class TimeRepository {
         String sql = "SELECT id, time FROM time WHERE id = ?";
         return jdbcTemplate.query(sql, timeRowMapper(), id).stream().findFirst();
     }
+
+    public boolean existsByTime(String time) {
+        String sql = "SELECT EXISTS(SELECT 1 FROM time WHERE time = ?)";
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, time));
+    }
 }

@@ -2,7 +2,8 @@ CREATE TABLE time
 (
     id   BIGINT       NOT NULL AUTO_INCREMENT,
     time VARCHAR(255) NOT NULL,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    UNIQUE (time)
 );
 
 CREATE TABLE reservation
@@ -12,6 +13,7 @@ CREATE TABLE reservation
     date    VARCHAR(255) NOT NULL,
     time_id BIGINT,
     PRIMARY KEY (id),
-    FOREIGN KEY (time_id) REFERENCES time(id)
+    FOREIGN KEY (time_id) REFERENCES time(id),
+    UNIQUE (date, time_id)
 );
 
