@@ -41,9 +41,9 @@ public class TimeRepository {
         return jdbcTemplate.query(sql, timeRowMapper());
     }
 
-    public int delete(Long id) {
+    public boolean delete(Long id) {
         String sql = "DELETE FROM time WHERE id = ?";
-        return jdbcTemplate.update(sql, id);
+        return jdbcTemplate.update(sql, id) > 0;
     }
 
     public Optional<Time> findById(Long id) {

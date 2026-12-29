@@ -41,8 +41,8 @@ public class ReservationService {
     }
 
     public void delete(long id) {
-        int removed = reservationRepository.delete(id);
-        if (removed == 0) {
+        boolean deleted = reservationRepository.delete(id);
+        if (!deleted) {
             throw new NotFoundReservationException();
         }
     }

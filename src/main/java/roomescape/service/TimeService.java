@@ -34,8 +34,8 @@ public class TimeService {
         if (reservationRepository.existsByTimeId(id)) {
             throw new TimeInUseException();
         }
-        int removed = timeRepository.delete(id);
-        if (removed == 0) {
+        boolean deleted = timeRepository.delete(id);
+        if (!deleted) {
             throw new NotFoundTimeException();
         }
     }

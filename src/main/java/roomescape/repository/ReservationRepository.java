@@ -54,9 +54,9 @@ public class ReservationRepository {
         return new Reservation(newId, reservation.getName(), reservation.getDate(), reservation.getTime());
     }
 
-    public int delete(Long id) {
+    public boolean delete(Long id) {
         String sql = "DELETE FROM reservation WHERE id = ?";
-        return jdbcTemplate.update(sql, id);
+        return jdbcTemplate.update(sql, id) > 0;
     }
 
     public boolean existsByTimeId(Long timeId) {
