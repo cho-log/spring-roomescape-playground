@@ -54,4 +54,10 @@ public class TimeRepository {
         String sql = "DELETE FROM time WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
+
+    public boolean existsByTime(LocalTime time) {
+        String sql = "SELECT COUNT(*) FROM time WHERE time = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, time);
+        return count > 0;
+    }
 }
