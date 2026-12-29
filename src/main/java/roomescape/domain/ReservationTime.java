@@ -22,6 +22,7 @@ public class ReservationTime {
     public Long getId() {
         return id;
     }
+
     public LocalTime getTime() {
         return time;
     }
