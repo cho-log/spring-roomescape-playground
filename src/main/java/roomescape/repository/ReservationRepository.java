@@ -45,13 +45,13 @@ public class ReservationRepository {
         return jdbcTemplate.query(sql, reservationRowMapper());
     }
 
-    public Reservation insert(String name, String date, Time time) {
+    public Reservation insert(Reservation reservation) {
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put("name", name);
-        parameters.put("date", date);
-        parameters.put("time_id", time.getId());
+        parameters.put("name", reservation.getName());
+        parameters.put("date", reservation.getDate());
+        parameters.put("time_id", reservation.getTime().getId());
         Long newId = insertReservation.executeAndReturnKey(parameters).longValue();
-        return new Reservation(newId, name, date, time);
+        return new Reservation(newId, reservation.getName(), reservation.getDate(), reservation.getTime());
     }
 
     public int delete(Long id) {

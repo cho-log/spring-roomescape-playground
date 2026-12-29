@@ -36,7 +36,8 @@ public class ReservationService {
         if (reservationRepository.existsByDateAndTimeId(date.toString(), timeId)) {
             throw new DuplicateReservationException();
         }
-        return reservationRepository.insert(name, date.toString(), time);
+        Reservation reservation = new Reservation(null, name, date.toString(), time);
+        return reservationRepository.insert(reservation);
     }
 
     public void delete(long id) {
