@@ -19,7 +19,15 @@ public class ReservationRepository {
     }
 
     public List<Reservation> findAll() {
-        String sql = "SELECT r.id AS reservation_id, r.name, r.date, t.id AS time_id, t.time AS time_value FROM reservation AS r INNER JOIN time AS t ON r.time_id = t.id";
+        String sql = """
+                SELECT r.id AS reservation_id,
+                       r.name,
+                       r.date,
+                       t.id AS time_id,
+                       t.time AS time_value
+                FROM reservation AS r
+                INNER JOIN time AS t ON r.time_id = t.id
+                """;
         return jdbcTemplate.query(sql, (resultSet, rowNum) -> new Reservation(
                 resultSet.getLong("reservation_id"),
                 resultSet.getString("name"),
