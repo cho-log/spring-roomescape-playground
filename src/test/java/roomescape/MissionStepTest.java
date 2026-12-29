@@ -298,4 +298,60 @@ public class MissionStepTest {
         Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM reservation", Integer.class);
         assertThat(count).isEqualTo(0);
     }
+
+    @Test
+    void 시간의_id로_예약하면_시간_값과_함께_조회된다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "09:00");
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+
+        Map<String, String> params = new HashMap<>();
+        params.put("name", "브라운");
+        params.put("date", LocalDate.now().plusDays(1).toString());
+        params.put("time", "2");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/reservations")
+                .then().log().all()
+                .statusCode(201)
+                .header("Location", "/reservations/1");
+
+        RestAssured.given().log().all()
+                .when().get("/reservations")
+                .then().log().all()
+                .statusCode(200)
+                .body("size()", is(1))
+                .body("[0].id", is(1))
+                .body("[0].time.id", is(2))
+                .body("[0].time.time", is("10:00"));
+    }
+
+    @Test
+    void 존재하지_않는_시간으로_예약할_수_없다() {
+        Map<String, String> params = new HashMap<>();
+        params.put("name", "브라운");
+        params.put("date", LocalDate.now().plusDays(1).toString());
+        params.put("time", "999");
+
+        RestAssured.given().log().all()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/reservations")
+                .then().log().all()
+                .statusCode(404)
+                .body(is("존재하지 않는 시간입니다."));
+
+        Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM reservation", Integer.class);
+        assertThat(count).isEqualTo(0);
+    }
+
+    @Test
+    void 존재하지_않는_시간은_삭제할_수_없다() {
+        RestAssured.given().log().all()
+                .when().delete("/times/999")
+                .then().log().all()
+                .statusCode(404)
+                .body(is("존재하지 않는 시간입니다."));
+    }
 }
