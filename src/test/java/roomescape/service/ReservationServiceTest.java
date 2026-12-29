@@ -42,10 +42,8 @@ class ReservationServiceTest {
     @Test
     void 지난_날짜로_예약하면_예외가_발생한다() {
         Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
-        ReservationRequest request = new ReservationRequest(
-                "브라운", LocalDate.now().minusDays(1), time.getId());
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", LocalDate.now().minusDays(1), time.getId()))
                 .isInstanceOf(PastReservationException.class);
     }
 
@@ -55,21 +53,18 @@ class ReservationServiceTest {
                 .minusSeconds(1)
                 .truncatedTo(ChronoUnit.SECONDS);
         Time time = timeRepository.save(new Time(oneSecondAgo.toLocalTime()));
-        ReservationRequest request = new ReservationRequest(
-                "브라운", oneSecondAgo.toLocalDate(), time.getId());
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", oneSecondAgo.toLocalDate(), time.getId()))
                 .isInstanceOf(PastReservationException.class);
     }
 
     @Test
     void 이미_예약된_날짜와_시간으로_예약하면_예외가_발생한다() {
         Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
-        ReservationRequest request = new ReservationRequest(
-                "브라운", LocalDate.now().plusDays(1), time.getId());
-        reservationService.create(request);
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        reservationService.create("브라운", tomorrow, time.getId());
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", tomorrow, time.getId()))
                 .isInstanceOf(DuplicateReservationException.class);
     }
 }
