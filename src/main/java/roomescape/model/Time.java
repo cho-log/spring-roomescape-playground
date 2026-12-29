@@ -9,6 +9,7 @@ public class Time {
     private final LocalTime time;
 
     public Time(Long id, LocalTime time) {
+        validateNotEmpty(time);
         this.id = id;
         this.time = time;
     }
