@@ -219,4 +219,19 @@ public class MissionStepTest {
 
         assertThat(isJdbcTemplateInjected).isFalse();
     }
+
+    @Test
+    void 사용_중인_시간은_삭제할_수_없다() {
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
+        jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)", "브라운", "2023-08-05", 1);
+
+        RestAssured.given().log().all()
+                .when().delete("/times/1")
+                .then().log().all()
+                .statusCode(409)
+                .body(is("예약에서 사용 중인 시간은 삭제할 수 없습니다."));
+
+        Integer count = jdbcTemplate.queryForObject("SELECT count(1) FROM time", Integer.class);
+        assertThat(count).isEqualTo(1);
+    }
 }

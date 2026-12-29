@@ -31,6 +31,7 @@
 - `GET /times`: 등록된 모든 시간을 응답한다.
 - `POST /times`: 시간을 저장하고, 생성된 `id`를 포함해 `201 Created`와 `Location` 헤더로 응답한다. 시간이 비어 있으면 `400 Bad Request`로 응답한다.
 - `DELETE /times/{id}`: 해당 시간을 삭제하고 `204 No Content`로 응답한다. 삭제할 시간이 없으면 `404 Not Found`로 응답한다.
+    - 예약에서 사용 중인 시간은 삭제할 수 없으며, `409 Conflict`로 응답한다.
 
 ### 데이터베이스
 
@@ -67,7 +68,8 @@ src
 │   │       │   └── TimeDto.java
 │   │       ├── exception
 │   │       │   ├── NotFoundReservationException.java
-│   │       │   └── NotFoundTimeException.java
+│   │       │   ├── NotFoundTimeException.java
+│   │       │   └── TimeInUseException.java
 │   │       ├── model
 │   │       │   ├── Reservation.java
 │   │       │   └── Time.java

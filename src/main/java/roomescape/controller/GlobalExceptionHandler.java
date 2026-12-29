@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.TimeInUseException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -29,6 +30,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundTimeException.class)
     public ResponseEntity<String> handleNotFoundTimeException(NotFoundTimeException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
+    @ExceptionHandler(TimeInUseException.class)
+    public ResponseEntity<String> handleTimeInUseException(TimeInUseException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 }
 
