@@ -1,12 +1,16 @@
 package roomescape.service;
 
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import roomescape.dao.TimeDao;
 import roomescape.domain.Time;
 import roomescape.dto.TimeRequest;
 import roomescape.dto.TimeResponse;
+import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.TimeInUseException;
 
 @Service
 public class TimeService {
@@ -18,9 +22,13 @@ public class TimeService {
 
     public TimeResponse create(TimeRequest request) {
         Time time = request.toEntity();
-        Long id = timeDao.save(time);
-        Time newTime = time.withId(id);
-        return TimeResponse.from(newTime);
+        try {
+            Long id = timeDao.save(time);
+            Time newTime = time.withId(id);
+            return TimeResponse.from(newTime);
+        } catch (DuplicateKeyException e) {
+            throw new DuplicateTimeException();
+        }
     }
 
     public List<TimeResponse> findAll() {
@@ -30,8 +38,12 @@ public class TimeService {
     }
 
     public void deleteById(Long id) {
-        if (timeDao.deleteById(id) == 0) {
-            throw new NotFoundTimeException(id);
+        try {
+            if (timeDao.deleteById(id) == 0) {
+                throw new NotFoundTimeException(id);
+            }
+        } catch (DataIntegrityViolationException e) {
+            throw new TimeInUseException();
         }
     }
 }

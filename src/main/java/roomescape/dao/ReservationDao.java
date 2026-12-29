@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -13,7 +12,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
-import roomescape.exception.DuplicateReservationException;
 
 @Repository
 public class ReservationDao {
@@ -51,11 +49,7 @@ public class ReservationDao {
                 .addValue("timeId", reservation.getTime().getId());
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        try {
-            jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
-        } catch (DuplicateKeyException e) {
-            throw new DuplicateReservationException();
-        }
+        jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
 
         return keyHolder.getKey().longValue();
     }

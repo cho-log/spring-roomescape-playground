@@ -3,8 +3,6 @@ package roomescape.dao;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -12,8 +10,6 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import roomescape.domain.Time;
-import roomescape.exception.DuplicateTimeException;
-import roomescape.exception.TimeInUseException;
 
 @Repository
 public class TimeDao {
@@ -33,11 +29,7 @@ public class TimeDao {
         MapSqlParameterSource params = new MapSqlParameterSource("time", time.getTime());
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        try {
-            jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
-        } catch (DuplicateKeyException e) {
-            throw new DuplicateTimeException();
-        }
+        jdbcTemplate.update(sql, params, keyHolder, new String[]{"id"});
         return keyHolder.getKey().longValue();
     }
 
@@ -49,11 +41,7 @@ public class TimeDao {
     public int deleteById(Long id) {
         String sql = "DELETE FROM time WHERE id = :id";
         MapSqlParameterSource params = new MapSqlParameterSource("id", id);
-        try {
-            return jdbcTemplate.update(sql, params);
-        } catch (DataIntegrityViolationException e) {
-            throw new TimeInUseException();
-        }
+        return jdbcTemplate.update(sql, params);
     }
 
     public Optional<Time> findById(Long id) {
