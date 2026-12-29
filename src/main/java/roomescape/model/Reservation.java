@@ -1,6 +1,7 @@
 package roomescape.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import roomescape.exception.InvalidReservationException;
 
 public class Reservation {
@@ -25,6 +26,10 @@ public class Reservation {
         if (name == null || name.isBlank() || date == null || time == null) {
             throw new InvalidReservationException("이름, 날짜, 시간은 비어 있을 수 없습니다.");
         }
+    }
+
+    public boolean isAfter(LocalDateTime now) {
+        return LocalDateTime.of(date, time.getTime()).isAfter(now);
     }
 
     public long getId() {

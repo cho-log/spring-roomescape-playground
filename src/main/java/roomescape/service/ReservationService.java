@@ -42,8 +42,8 @@ public class ReservationService {
                 .orElseThrow(() -> new NotFoundReservationException("시간이 존재하지 않습니다."));
         Reservation reservation = reservationRequest.toEntity(time);
 
-        if (LocalDateTime.of(reservation.getDate(), reservation.getTime().getTime()).isBefore(LocalDateTime.now())) {
-            throw new PastReservationException("지난 날짜와 시간으로는 예약할 수 없습니다.");
+        if (!reservation.isAfter(LocalDateTime.now())) {
+            throw new PastReservationException("현재 이후의 날짜와 시간으로만 예약할 수 있습니다.");
         }
 
         if (reservationRepository.existsByDateAndTimeId(reservation.getDate(), time.getId())) {
