@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import roomescape.dto.TimeRequest;
 import roomescape.dto.TimeResponse;
+import roomescape.model.Time;
 import roomescape.service.TimeService;
 
 @RestController
@@ -23,12 +24,16 @@ public class TimeController {
 
     @GetMapping("/times")
     public List<TimeResponse> getTimes() {
-        return timeService.findAll();
+        return timeService.findAll()
+                .stream()
+                .map(TimeResponse::from)
+                .toList();
     }
 
     @PostMapping("/times")
     public ResponseEntity<TimeResponse> create(@RequestBody TimeRequest timeRequest) {
-        TimeResponse timeResponse = timeService.create(timeRequest);
+        Time time = timeService.create(timeRequest.time());
+        TimeResponse timeResponse = TimeResponse.from(time);
         return ResponseEntity
                 .created(URI.create("/times/" + timeResponse.id()))
                 .body(timeResponse);

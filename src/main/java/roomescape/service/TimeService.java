@@ -1,10 +1,9 @@
 package roomescape.service;
 
+import java.time.LocalTime;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import roomescape.dto.TimeRequest;
-import roomescape.dto.TimeResponse;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.model.Time;
@@ -19,24 +18,21 @@ public class TimeService {
         this.timeRepository = timeRepository;
     }
 
-    public TimeResponse create(TimeRequest request) {
-        Time time = new Time(request.time());
+    public Time create(LocalTime value) {
+        Time time = new Time(value);
         if (timeRepository.existsByTime(time.getTime())) {
             throw new DuplicateReservationException("이미 존재하는 시간입니다.");
         }
 
         try {
-            Time saved = timeRepository.save(time);
-            return TimeResponse.from(saved);
+            return timeRepository.save(time);
         } catch (DuplicateKeyException exception) {
             throw new DuplicateReservationException("이미 존재하는 시간입니다.");
         }
     }
 
-    public List<TimeResponse> findAll() {
-        return timeRepository.findAll().stream()
-                .map(TimeResponse::from)
-                .toList();
+    public List<Time> findAll() {
+        return timeRepository.findAll();
     }
 
     public void delete(Long id) {
