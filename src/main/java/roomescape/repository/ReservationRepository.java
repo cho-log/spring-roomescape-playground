@@ -66,6 +66,11 @@ public class ReservationRepository {
                 Boolean.class, details.getDate().toString(), details.getTime().getId()));
     }
 
+    public boolean existsByTimeId(Long timeId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM reservation WHERE time_id = ?)", Boolean.class, timeId));
+    }
+
     public boolean deleteById(Long id) {
         return jdbcTemplate.update("DELETE FROM reservation WHERE id = ?", id) > 0;
     }

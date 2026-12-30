@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
@@ -74,8 +75,7 @@ class TimeRepositoryTest {
         jdbcTemplate.update("INSERT INTO reservation (name, date, time_id) VALUES (?, ?, ?)",
                 "브라운", "2023-08-05", time.getId());
         assertThatThrownBy(() -> timeRepository.deleteById(time.getId()))
-                .isInstanceOfSatisfying(ReservationException.class,
-                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.TIME_IN_USE));
+                .isInstanceOf(DataIntegrityViolationException.class);
         assertThat(timeRepository.findById(time.getId())).isPresent();
         jdbcTemplate.update("DELETE FROM reservation WHERE time_id = ?", time.getId());
         assertThat(timeRepository.deleteById(time.getId())).isTrue();

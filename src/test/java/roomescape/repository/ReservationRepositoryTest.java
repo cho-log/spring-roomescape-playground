@@ -71,6 +71,22 @@ class ReservationRepositoryTest {
     }
 
     @Test
+    void returnsTrueWhenTheTimeHasReservations() {
+        Time time = time("15:40");
+        reservationRepository.save(new ReservationDetails("브라운", "2023-08-05", time));
+
+        assertThat(reservationRepository.existsByTimeId(time.getId())).isTrue();
+    }
+
+    @Test
+    void returnsFalseWhenTheTimeHasNoReservations() {
+        Time unusedTime = time("15:40");
+        reservationRepository.save(new ReservationDetails("브라운", "2023-08-05", time("18:00")));
+
+        assertThat(reservationRepository.existsByTimeId(unusedTime.getId())).isFalse();
+    }
+
+    @Test
     void reportsWhetherAReservationWasDeletedAndPreservesOthers() {
         Reservation first = reservationRepository.save(new ReservationDetails("첫번째", "2023-08-05", time("15:40")));
         Reservation second = reservationRepository.save(new ReservationDetails("두번째", "2023-08-05", time("18:00")));
