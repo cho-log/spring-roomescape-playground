@@ -5,12 +5,12 @@ import java.time.LocalDateTime;
 import roomescape.exception.InvalidReservationException;
 
 public class Reservation {
-    private final long id;
+    private final Long id;
     private final String name;
     private final LocalDate date;
     private final Time time;
 
-    public Reservation(long id, String name, LocalDate date, Time time) {
+    public Reservation(Long id, String name, LocalDate date, Time time) {
         validateNotEmpty(name, date, time);
         this.id = id;
         this.name = name;
@@ -19,7 +19,7 @@ public class Reservation {
     }
 
     public Reservation(String name, LocalDate date, Time time) {
-        this(0, name, date, time);
+        this(null, name, date, time);
     }
 
     private void validateNotEmpty(String name, LocalDate date, Time time) {
@@ -32,7 +32,7 @@ public class Reservation {
         return LocalDateTime.of(date, time.getTime()).isAfter(now);
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
