@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import roomescape.exception.DuplicateReservationException;
+import roomescape.exception.DuplicateTimeException;
 import roomescape.exception.TimeInUseException;
 import roomescape.model.Reservation;
 import roomescape.model.Time;
@@ -36,7 +36,7 @@ class TimeServiceTest {
         timeService.create(tenOClock);
 
         assertThatThrownBy(() -> timeService.create(tenOClock))
-                .isInstanceOf(DuplicateReservationException.class);
+                .isInstanceOf(DuplicateTimeException.class);
     }
 
     @Test
