@@ -1,11 +1,11 @@
-package roomescape.dto;
+package roomescape.controller.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public record ReservationRequest(
         @NotBlank(message = "이름은 비어있을 수 없습니다.")
@@ -15,7 +15,8 @@ public record ReservationRequest(
         @NotNull(message = "날짜는 비어있을 수 없습니다.")
         LocalDate date,
 
+        @JsonProperty("time")
         @NotNull(message = "시간은 비어있을 수 없습니다.")
-        LocalTime time
+        Long timeId
 ) {
 }

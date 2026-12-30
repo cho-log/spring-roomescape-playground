@@ -1,17 +1,18 @@
 package roomescape.domain;
 
 import roomescape.exception.InvalidReservationException;
+import roomescape.exception.PastReservationException;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 public class Reservation {
     private final Long id;
     private final String name;
     private final LocalDate date;
-    private final LocalTime time;
+    private final Time time;
 
-    private Reservation(Long id, String name, LocalDate date, LocalTime time) {
+    private Reservation(Long id, String name, LocalDate date, Time time) {
         validateFields(name, date, time);
 
         this.id = id;
@@ -20,7 +21,7 @@ public class Reservation {
         this.time = time;
     }
 
-    private void validateFields(String name, LocalDate date, LocalTime time) {
+    private void validateFields(String name, LocalDate date, Time time) {
         if (name == null || name.isBlank()) {
             throw new InvalidReservationException("이름은 비어있을 수 없습니다.");
         }
@@ -38,20 +39,22 @@ public class Reservation {
         }
     }
 
-    public static Reservation create(String name, LocalDate date, LocalTime time) {
-        return new Reservation(null, name, date, time);
+    public static Reservation create(String name, LocalDate date, Time time, LocalDateTime now) {
+        Reservation reservation = new Reservation(null, name, date, time);
+        reservation.validateNotPast(now);
+        return reservation;
     }
 
-    public static Reservation restore(long id, String name, LocalDate date, LocalTime time) {
-        validateId(id);
+    private void validateNotPast(LocalDateTime now) {
+        LocalDateTime reservationDateTime = LocalDateTime.of(date, time.getTime());
 
-        return new Reservation(id, name, date, time);
-    }
-
-    private static void validateId(long id) {
-        if (id <= 0) {
-            throw new InvalidReservationException("예약 ID는 양수여야 합니다.");
+        if (reservationDateTime.isBefore(now)) {
+            throw new PastReservationException(reservationDateTime);
         }
+    }
+
+    public static Reservation restore(long id, String name, LocalDate date, Time time) {
+        return new Reservation(id, name, date, time);
     }
 
     public Long getId() {
@@ -66,7 +69,7 @@ public class Reservation {
         return date;
     }
 
-    public LocalTime getTime() {
+    public Time getTime() {
         return time;
     }
 }

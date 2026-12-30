@@ -6,6 +6,6 @@ import java.time.LocalTime;
 
 public class DuplicateReservationException extends RuntimeException{
     public DuplicateReservationException(LocalDate date, LocalTime time) {
-        super("이미 예약된 시각: " + LocalDateTime.of(date, time));
+        super("이미 예약된 시각입니다: " + LocalDateTime.of(date, time));
     }
 }
