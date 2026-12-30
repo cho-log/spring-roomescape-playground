@@ -1,80 +1,40 @@
 package roomescape.controller;
 
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 import roomescape.dao.ReservationDao;
+import roomescape.dao.TimeDao;
+import roomescape.dto.CreateReservationRequest;
+import roomescape.exception.InvalidReservationTimeException;
 import roomescape.exception.ReservationNotFoundException;
 import roomescape.model.Reservation;
-
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
-
-import static org.apache.logging.log4j.util.Strings.isBlank;
+import roomescape.model.Time;
 
 @Controller
 public class ReservationController {
-    
 
-    // Reservation
-    @GetMapping("/reservation")
-    public String reservation(){
-        return "reservation";
-    }
-
-    private List<Reservation> reservations = new ArrayList<>();
-    private final AtomicLong index=new AtomicLong(1);
-    //@GetMapping("/reservations")
-    @ResponseBody
-    public List<Reservation> getReservations(Model model){
-        //m2 더미데이터 모두 삭제함. 예약 추가 api 만들 때 중복 id 문제 발생 가능성
-        return reservations;
-    }
-
-/*
-    //m3,  예약 추가 api
-    @PostMapping("/reservations")
-    @ResponseBody
-    public ResponseEntity<Reservation> createReservation(
-           @Valid @RequestBody CreateReservationRequest request
-    ){
-
-        Reservation reservation = new Reservation(
-                index.getAndIncrement(),
-                request.name(),
-                request.date(),
-                request.time()
-        );
-        reservations.add(reservation);
-        return ResponseEntity
-                .created(URI.create("/reservations/"+reservation.getId()))
-                .body(reservation);
-    }
-*/
-    /*
-    //m3 예약 취소 api
-    @DeleteMapping("/reservations/{id}") */
-    public ResponseEntity<Void> deleteReservation(@PathVariable Long id){
-        boolean removed=reservations.removeIf(
-                reservation ->
-                        reservation.getId().equals(id)
-        );
-        if(!removed){
-            throw new ReservationNotFoundException("존재하지 않는 예약입니다. id="+id);
-        }
-
-        return ResponseEntity.noContent().build();
-    }
-
-
-    //m6 데이터 조회하기-controller 연결
     private final ReservationDao reservationDao;
+    private final TimeDao timeDao;
 
-    public ReservationController(ReservationDao reservationDao) {
+    //TODO 12-3: 존재하지 않는 시간 처리하고 화면전환
+    public ReservationController(ReservationDao reservationDao, TimeDao timeDao) {
         this.reservationDao = reservationDao;
+        this.timeDao = timeDao;
+    }
+
+    @GetMapping("/reservation")
+    public String reservationPage() {
+        //TODO 12-4: 존재하지 않는 시간 처리하고 화면전환
+        return "new-reservation";
     }
 
     @GetMapping("/reservations")
@@ -83,32 +43,32 @@ public class ReservationController {
         return reservationDao.findAll();
     }
 
-
-    //m7
     @PostMapping("/reservations")
-    public ResponseEntity<Reservation> save(
-            @RequestBody Reservation request) throws BadRequestReservationException {
-        if (isBlank(request.getName())
-            || isBlank(request.getDate())
-            || isBlank(request.getTime())){
-            throw new BadRequestReservationException();
-        }
+    @ResponseBody
+    public ResponseEntity<Reservation> createReservation(
+            @Valid @RequestBody CreateReservationRequest request
+    ) {
+        //TODO 12-5: 존재하지 않는 시간 처리하고 화면 전환.
+        Time time = timeDao.findById(request.timeId())
+                .orElseThrow(() -> new InvalidReservationTimeException(request.timeId()));
 
-        Reservation saved = reservationDao.save(request);
+        Reservation saved = reservationDao.save(
+                new Reservation(request.name(), request.date(), time));
 
-        return ResponseEntity.created((URI.create("/reservations/"+ saved.getId())))
+        return ResponseEntity.created(URI.create("/reservations/" + saved.getId()))
                 .body(saved);
-
     }
 
     @DeleteMapping("/reservations/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) throws NotFoundReservationException {
-        int deletedRows = reservationDao.delete(id);
-
-        if (deletedRows == 0)
-            throw new NotFoundReservationException();
+    public ResponseEntity<Void> deleteReservation(@PathVariable Long id) {
+        if (reservationDao.delete(id) == 0) {
+            throw new ReservationNotFoundException("존재하지 않는 예약입니다. id=" + id);
+        }
 
         return ResponseEntity.noContent().build();
     }
+
+
+
 
 }

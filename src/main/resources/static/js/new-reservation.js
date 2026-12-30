@@ -77,7 +77,10 @@ function createActionButton(label, className, eventListener) {
 
 function addEditableRow() {
 
-  if (isEditing) return;  // 이미 편집 중인 경우 추가하지 않음
+  //if (isEditing) return;  // 이미 편집 중인 경우 추가하지 않음
+
+  //TODO 12-7: 존재하지 않는 시간 처리하고 화면전환
+  if (isEditing || !document.getElementById('time-select')) return;
 
   const tableBody = document.getElementById('reservation-table-body');
   const row = tableBody.insertRow();
@@ -120,16 +123,25 @@ function createInput(type) {
   return input;
 }
 
+
+
 function saveRow(event) {
   const row = event.target.parentNode.parentNode;
   const nameInput = row.querySelector('input[type="text"]');
   const dateInput = row.querySelector('input[type="date"]');
   const timeSelect = row.querySelector('select');
 
+  //TODO 12-6: 존재하지 않는 시간 처리하고 화면전환.
+  const timeId = Number(timeSelect.value);
+  if (!Number.isSafeInteger(timeId) || timeId <= 0) {
+    alert('시간을 선택해 주세요.');
+    return;
+  }
+
   const reservation = {
     name: nameInput.value,
     date: dateInput.value,
-    time: timeSelect.value
+    time: timeId
   };
 
   requestCreate(reservation)

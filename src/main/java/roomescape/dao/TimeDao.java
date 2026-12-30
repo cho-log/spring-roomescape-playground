@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import roomescape.model.Time;
 
 import java.util.List;
+import java.util.Optional;
 
 // TODO 4: DAO에서 조회,추가, 삭제하기
 @Repository
@@ -47,4 +48,15 @@ public class TimeDao {
     public void delete(Long id) {
         jdbcTemplate.update("DELETE FROM time WHERE id = ?", id);
     }
+
+    // TODO 10: 시간 찾기와 JOIN 적용하기
+    public Optional<Time> findById(Long id) {
+        return jdbcTemplate.query(
+                        "SELECT id, time FROM time WHERE id = ?", ROW_MAPPER, id)
+                .stream()
+                .findFirst();
+    }
+
 }
+
+

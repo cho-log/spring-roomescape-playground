@@ -13,5 +13,9 @@ public class GlobalExceptionHandler {
     ){
         return ResponseEntity.notFound().build();
     }
+    //TODO 12-2 : 존재하지 않는 시간 처리하고 화면 전환하기
+    public ResponseEntity<Void> handleInvalidReservationTime(
+            InvalidReservationTimeException e
+    ){return ResponseEntity.badRequest().build();}
 }
 
