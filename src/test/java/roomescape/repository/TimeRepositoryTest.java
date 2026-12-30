@@ -31,13 +31,33 @@ class TimeRepositoryTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void savesGeneratedIdsAndMapsTimesInIdOrder() {
+    void generatesAnIdForEachSavedTime() {
         Time first = timeRepository.save(LocalTime.of(18, 0));
         Time second = timeRepository.save(LocalTime.of(10, 0));
+
         assertThat(first.getId()).isPositive();
         assertThat(second.getId()).isPositive().isNotEqualTo(first.getId());
+    }
+
+    @Test
+    void findsTimesInIdOrder() {
+        Time first = timeRepository.save(LocalTime.of(18, 0));
+        Time second = timeRepository.save(LocalTime.of(10, 0));
+
         assertThat(timeRepository.findAll()).extracting(Time::getId).containsExactly(first.getId(), second.getId());
-        assertThat(timeRepository.findById(second.getId()).orElseThrow().getTime()).isEqualTo(LocalTime.of(10, 0));
+    }
+
+    @Test
+    void findsATimeById() {
+        Time saved = timeRepository.save(LocalTime.of(10, 0));
+
+        Time found = timeRepository.findById(saved.getId()).orElseThrow();
+        assertThat(found.getId()).isEqualTo(saved.getId());
+        assertThat(found.getTime()).isEqualTo(LocalTime.of(10, 0));
+    }
+
+    @Test
+    void returnsEmptyWhenTheTimeDoesNotExist() {
         assertThat(timeRepository.findById(Long.MAX_VALUE)).isEmpty();
     }
 
