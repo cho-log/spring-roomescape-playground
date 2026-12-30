@@ -25,12 +25,9 @@ java
     │   ├── TimeRequest.java                      # 시간 생성 요청 DTO, 입력값 검증
     │   └── TimeResponse.java                     # 시간 응답 DTO
     └── exception
-        ├── DuplicateReservationException.java    # 같은 날짜와 시간에 예약이 있을 때 예외
-        ├── DuplicateTimeException.java           # 이미 등록된 시간을 추가할 때 예외
+        ├── ErrorCode.java                        # 에러별 상태 코드와 메시지 관리
         ├── GlobalExceptionHandler.java           # 전역 예외 처리
-        ├── NotFoundReservationException.java     # 예약을 찾을 수 없을 때 예외
-        ├── NotFoundTimeException.java            # 시간을 찾을 수 없을 때 예외
-        └── TimeInUseException.java               # 예약이 있는 시간을 삭제할 때 예외
+        └── RoomescapeException.java              # ErrorCode를 담는 비즈니스 예외
 ```
 
 ## 1단계 - 홈 화면
