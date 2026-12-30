@@ -8,10 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
+import roomescape.controller.ReservationController;
 import roomescape.model.Reservation;
+import roomescape.service.ReservationService;
 
+import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -226,4 +230,18 @@ public class MissionStepTest {
                 .getLong("id");
     }
 
+
+    @Autowired
+    private ReservationController reservationController;
+
+    @Test
+    void 십단계() {
+        List<Class<?>> fieldTypes = Arrays.stream(
+                        reservationController.getClass().getDeclaredFields())
+                .map(Field::getType)
+                .toList();
+
+        assertThat(fieldTypes).doesNotContain(JdbcTemplate.class);
+        assertThat(fieldTypes).contains(ReservationService.class);
+    }
 }
