@@ -1,19 +1,16 @@
 package roomescape.controller;
 
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import roomescape.ReservationDao;
-import roomescape.dto.CreateReservationRequest;
+import roomescape.dao.ReservationDao;
 import roomescape.exception.ReservationNotFoundException;
 import roomescape.model.Reservation;
 
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.apache.logging.log4j.util.Strings.isBlank;
