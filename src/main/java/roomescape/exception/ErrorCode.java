@@ -8,10 +8,13 @@ public enum ErrorCode {
     PAST_RESERVATION("현재 시각 이후로 예약해 주세요."),
     DUPLICATE_RESERVATION("이미 예약된 날짜와 시간입니다."),
     MISSING_DATE("예약 날짜는 필수입니다."),
-    MISSING_TIME("예약 시간은 필수입니다."),
+    MISSING_TIME("시간은 필수입니다."),
     INVALID_DATE("유효한 예약 날짜를 입력해 주세요."),
-    INVALID_TIME("유효한 예약 시간을 입력해 주세요."),
-    RESERVATION_NOT_FOUND("예약을 찾을 수 없습니다.");
+    INVALID_TIME("시간 값이 올바르지 않습니다."),
+    RESERVATION_NOT_FOUND("예약을 찾을 수 없습니다."),
+    TIME_NOT_FOUND("시간을 찾을 수 없습니다."),
+    DUPLICATE_TIME("이미 등록된 시간입니다."),
+    TIME_IN_USE("예약에서 사용 중인 시간은 삭제할 수 없습니다.");
 
     private final String message;
 
