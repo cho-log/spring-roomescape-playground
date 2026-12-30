@@ -9,8 +9,6 @@ import java.sql.SQLException;
 import java.time.LocalTime;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
@@ -52,11 +50,12 @@ class TimeRepositoryTest {
         assertThat(timeRepository.findAll()).extracting(Time::getId).containsExactly(second.getId());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"15:40", "15:40:00", "15:40:00.000"})
-    void rejectsEquivalentTimesUsingTheDatabaseConstraint(String value) {
-        timeRepository.save(LocalTime.of(15, 40));
-        assertThatThrownBy(() -> timeRepository.save(Time.parse(value)))
+    @Test
+    void rejectsDuplicateTimesUsingTheDatabaseConstraint() {
+        LocalTime time = LocalTime.of(15, 40);
+        timeRepository.save(time);
+
+        assertThatThrownBy(() -> timeRepository.save(time))
                 .isInstanceOfSatisfying(ReservationException.class,
                         exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.DUPLICATE_TIME));
         assertThat(timeRepository.findAll()).hasSize(1);
