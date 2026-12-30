@@ -35,7 +35,7 @@ public class TimeTest {
                 .when().delete("/times/1")
                 .then().log().all()
                 .statusCode(404)
-                .body("message", is("1번 시간을 찾을 수 없습니다."));
+                .body("message", is("시간을 찾을 수 없습니다."));
     }
 
     @Test

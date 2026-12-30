@@ -7,9 +7,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import roomescape.dao.TimeDao;
 import roomescape.domain.Time;
-import roomescape.exception.DuplicateTimeException;
-import roomescape.exception.NotFoundTimeException;
-import roomescape.exception.TimeInUseException;
+import roomescape.exception.ErrorCode;
+import roomescape.exception.RoomescapeException;
 
 @Service
 public class TimeService {
@@ -25,7 +24,7 @@ public class TimeService {
             Long id = timeDao.save(time);
             return time.withId(id);
         } catch (DuplicateKeyException e) {
-            throw new DuplicateTimeException();
+            throw new RoomescapeException(ErrorCode.DUPLICATE_TIME);
         }
     }
 
@@ -36,10 +35,10 @@ public class TimeService {
     public void deleteById(Long id) {
         try {
             if (timeDao.deleteById(id) == 0) {
-                throw new NotFoundTimeException(id);
+                throw new RoomescapeException(ErrorCode.TIME_NOT_FOUND);
             }
         } catch (DataIntegrityViolationException e) {
-            throw new TimeInUseException();
+            throw new RoomescapeException(ErrorCode.TIME_IN_USE);
         }
     }
 }

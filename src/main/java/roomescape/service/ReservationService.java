@@ -8,9 +8,8 @@ import roomescape.dao.ReservationDao;
 import roomescape.dao.TimeDao;
 import roomescape.domain.Reservation;
 import roomescape.domain.Time;
-import roomescape.exception.DuplicateReservationException;
-import roomescape.exception.NotFoundReservationException;
-import roomescape.exception.NotFoundTimeException;
+import roomescape.exception.ErrorCode;
+import roomescape.exception.RoomescapeException;
 
 @Service
 public class ReservationService {
@@ -24,13 +23,13 @@ public class ReservationService {
 
     public Reservation create(String name, LocalDate date, Long timeId) {
         Time time = timeDao.findById(timeId)
-                .orElseThrow(() -> new NotFoundTimeException(timeId));
+                .orElseThrow(() -> new RoomescapeException(ErrorCode.TIME_NOT_FOUND));
         Reservation reservation = new Reservation(name, date, time);
         try {
             Long id = reservationDao.save(reservation);
             return reservation.withId(id);
         } catch (DuplicateKeyException e) {
-            throw new DuplicateReservationException();
+            throw new RoomescapeException(ErrorCode.DUPLICATE_RESERVATION);
         }
     }
 
@@ -40,12 +39,12 @@ public class ReservationService {
 
     public Reservation findById(Long id) {
         return reservationDao.findById(id)
-                .orElseThrow(() -> new NotFoundReservationException(id));
+                .orElseThrow(() -> new RoomescapeException(ErrorCode.RESERVATION_NOT_FOUND));
     }
 
     public void deleteById(Long id) {
         if (reservationDao.deleteById(id) == 0) {
-            throw new NotFoundReservationException(id);
+            throw new RoomescapeException(ErrorCode.RESERVATION_NOT_FOUND);
         }
     }
 }
