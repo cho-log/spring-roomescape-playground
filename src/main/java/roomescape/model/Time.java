@@ -1,7 +1,7 @@
 package roomescape.model;
 
 import java.time.LocalTime;
-import roomescape.exception.InvalidReservationException;
+import roomescape.exception.InvalidTimeException;
 
 public class Time {
 
@@ -16,7 +16,7 @@ public class Time {
 
     private void validateNotEmpty(LocalTime time) {
         if (time == null) {
-            throw new InvalidReservationException("시간은 비어 있을 수 없습니다.");
+            throw new InvalidTimeException("시간은 비어 있을 수 없습니다.");
         }
     }
 

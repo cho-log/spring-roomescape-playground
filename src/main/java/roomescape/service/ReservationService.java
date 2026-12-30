@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.InvalidReservationException;
 import roomescape.exception.NotFoundReservationException;
+import roomescape.exception.NotFoundTimeException;
 import roomescape.exception.PastReservationException;
 import roomescape.model.Reservation;
 import roomescape.model.Time;
@@ -34,7 +35,7 @@ public class ReservationService {
         }
 
         Time time = timeRepository.findById(timeId)
-                .orElseThrow(() -> new NotFoundReservationException("시간이 존재하지 않습니다."));
+                .orElseThrow(() -> new NotFoundTimeException("시간이 존재하지 않습니다."));
         Reservation reservation = new Reservation(name, date, time);
 
         if (!reservation.isAfter(LocalDateTime.now())) {
