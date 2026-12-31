@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
+import roomescape.model.Reservation;
 import roomescape.service.ReservationService;
 
 @RestController
@@ -23,12 +24,20 @@ public class ReservationController {
 
     @GetMapping("/reservations")
     public List<ReservationResponse> getReservations() {
-        return reservationService.findAll();
+        return reservationService.findAll()
+                .stream()
+                .map(ReservationResponse::from)
+                .toList();
     }
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationResponse> create(@RequestBody ReservationRequest reservationRequest) {
-        ReservationResponse reservationResponse = reservationService.create(reservationRequest);
+        Reservation reservation = reservationService.create(
+                reservationRequest.name(),
+                reservationRequest.date(),
+                reservationRequest.time()
+        );
+        ReservationResponse reservationResponse = ReservationResponse.from(reservation);
         return ResponseEntity
                 .created(URI.create("/reservations/" + reservationResponse.id()))
                 .body(reservationResponse);

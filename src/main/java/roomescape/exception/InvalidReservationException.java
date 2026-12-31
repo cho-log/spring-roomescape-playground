@@ -1,7 +1,9 @@
 package roomescape.exception;
 
-public class InvalidReservationException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class InvalidReservationException extends RoomescapeException {
     public InvalidReservationException(String message) {
-        super(message);
+        super(HttpStatus.BAD_REQUEST, message);
     }
 }

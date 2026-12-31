@@ -11,22 +11,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import roomescape.dto.ReservationRequest;
 import roomescape.exception.DuplicateReservationException;
 import roomescape.exception.NotFoundReservationException;
 import roomescape.exception.PastReservationException;
+import roomescape.model.Time;
 import roomescape.repository.ReservationRepository;
+import roomescape.repository.TimeRepository;
 
 @JdbcTest
 class ReservationServiceTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    private TimeRepository timeRepository;
     private ReservationService reservationService;
 
     @BeforeEach
     void setUp() {
-        reservationService = new ReservationService(new ReservationRepository(jdbcTemplate));
+        timeRepository = new TimeRepository(jdbcTemplate);
+        reservationService = new ReservationService(new ReservationRepository(jdbcTemplate), timeRepository);
     }
 
     @Test
@@ -37,10 +40,9 @@ class ReservationServiceTest {
 
     @Test
     void 지난_날짜로_예약하면_예외가_발생한다() {
-        ReservationRequest request = new ReservationRequest(
-                "브라운", LocalDate.now().minusDays(1), LocalTime.of(10, 0));
+        Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", LocalDate.now().minusDays(1), time.getId()))
                 .isInstanceOf(PastReservationException.class);
     }
 
@@ -49,20 +51,19 @@ class ReservationServiceTest {
         LocalDateTime oneSecondAgo = LocalDateTime.now()
                 .minusSeconds(1)
                 .truncatedTo(ChronoUnit.SECONDS);
-        ReservationRequest request = new ReservationRequest(
-                "브라운", oneSecondAgo.toLocalDate(), oneSecondAgo.toLocalTime());
+        Time time = timeRepository.save(new Time(oneSecondAgo.toLocalTime()));
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", oneSecondAgo.toLocalDate(), time.getId()))
                 .isInstanceOf(PastReservationException.class);
     }
 
     @Test
     void 이미_예약된_날짜와_시간으로_예약하면_예외가_발생한다() {
-        ReservationRequest request = new ReservationRequest(
-                "브라운", LocalDate.now().plusDays(1), LocalTime.of(10, 0));
-        reservationService.create(request);
+        Time time = timeRepository.save(new Time(LocalTime.of(10, 0)));
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        reservationService.create("브라운", tomorrow, time.getId());
 
-        assertThatThrownBy(() -> reservationService.create(request))
+        assertThatThrownBy(() -> reservationService.create("브라운", tomorrow, time.getId()))
                 .isInstanceOf(DuplicateReservationException.class);
     }
 }

@@ -1,7 +1,9 @@
 package roomescape.exception;
 
-public class DuplicateReservationException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class DuplicateReservationException extends RoomescapeException {
     public DuplicateReservationException(String message) {
-        super(message);
+        super(HttpStatus.CONFLICT, message);
     }
 }

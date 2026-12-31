@@ -8,27 +8,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(InvalidReservationException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidReservationException(Exception exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(exception.getMessage()));
-    }
-
-    @ExceptionHandler(PastReservationException.class)
-    public ResponseEntity<ErrorResponse> handlePastReservationException(Exception exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(exception.getMessage()));
-    }
-
-    @ExceptionHandler(DuplicateReservationException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateReservationException(Exception exception) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse(exception.getMessage()));
-    }
-
-    @ExceptionHandler(NotFoundReservationException.class)
-    public ResponseEntity<ErrorResponse> handleNotFoundReservationException(Exception exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(RoomescapeException.class)
+    public ResponseEntity<ErrorResponse> handleRoomescapeException(RoomescapeException exception) {
+        return ResponseEntity.status(exception.getStatus())
                 .body(new ErrorResponse(exception.getMessage()));
     }
 
