@@ -1,7 +1,6 @@
 package roomescape.domain;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public class Reservation {
     private static final int MAX_NAME_LENGTH = 10;
@@ -9,13 +8,13 @@ public class Reservation {
     private final Long id;
     private final String name;
     private final LocalDate date;
-    private final LocalTime time;
+    private final Time time;
 
-    public Reservation(String name, LocalDate date, LocalTime time) {
+    public Reservation(String name, LocalDate date, Time time) {
         this(null, name, date, time);
     }
 
-    public Reservation(Long id, String name, LocalDate date, LocalTime time) {
+    public Reservation(Long id, String name, LocalDate date, Time time) {
         validateValues(name, date, time);
         this.id = id;
         this.name = name;
@@ -27,7 +26,7 @@ public class Reservation {
         return new Reservation(id, name, date, time);
     }
 
-    private void validateValues(String name, LocalDate date, LocalTime time) {
+    private void validateValues(String name, LocalDate date, Time time) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("이름을 입력해야 합니다.");
         }
@@ -56,7 +55,7 @@ public class Reservation {
     public LocalDate getDate() {
         return date;
     }
-    public LocalTime getTime() {
+    public Time getTime() {
         return time;
     }
 

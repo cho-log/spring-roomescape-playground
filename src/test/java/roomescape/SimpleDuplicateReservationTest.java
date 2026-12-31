@@ -23,9 +23,10 @@ public class SimpleDuplicateReservationTest {
 
     @Test
     void 같은_시간으로_동시에_예약해도_하나만_저장된다() throws Exception {
-        Map<String, String> params = Map.of("name", "브라운", "date", "2026-12-25", "time", "10:00");
+        jdbcTemplate.update("INSERT INTO time (time) VALUES (?)", "10:00");
 
-        // 같은 예약 요청을 20개의 스레드에서 동시에 보낸다
+        Map<String, String> params = Map.of("name", "브라운", "date", "2026-12-25", "time", "1");
+
         ExecutorService executor = Executors.newFixedThreadPool(20);
         for (int i = 0; i < 20; i++) {
             executor.submit(() -> RestAssured.given()
@@ -34,11 +35,9 @@ public class SimpleDuplicateReservationTest {
                     .post("/reservations"));
         }
 
-        // 모든 요청이 끝날 때까지 기다린다
         executor.shutdown();
         executor.awaitTermination(10, TimeUnit.SECONDS);
 
-        // 예약은 하나만 저장되어야 하는데 여러 개가 저장된다
         Integer count = jdbcTemplate.queryForObject("SELECT count(1) from reservation", Integer.class);
         assertThat(count).isEqualTo(1);
     }

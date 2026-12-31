@@ -12,6 +12,11 @@ public class HomeController {
 
     @GetMapping("/reservation")
     public String showReservationPage() {
-        return "reservation";
+        return "new-reservation";
+    }
+
+    @GetMapping("/time")
+    public String showTimePage() {
+        return "time";
     }
 }
