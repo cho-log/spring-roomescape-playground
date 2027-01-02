@@ -1,7 +1,6 @@
 package roomescape.domain;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import roomescape.exception.InvalidReservationException;
 
 public class Reservation {
@@ -9,10 +8,10 @@ public class Reservation {
     private final Long id;
     private final String name;
     private final LocalDate date;
-    private final LocalTime time;
+    private final ReservationTime time;
 
 
-    public Reservation(Long id, String name, LocalDate date, LocalTime time) {
+    public Reservation(Long id, String name, LocalDate date, ReservationTime time) {
         validate(name, date, time);
         this.name = name;
         this.date = date;
@@ -20,7 +19,7 @@ public class Reservation {
         this.id = id;
     }
 
-    private void validate(String name, LocalDate date, LocalTime time) {
+    private void validate(String name, LocalDate date, ReservationTime time) {
         if (name == null || name.isBlank() || date == null || time == null) {
             throw new InvalidReservationException("예약 정보(name, date, time)는 비어 있을 수 없습니다.");
         }
@@ -42,7 +41,7 @@ public class Reservation {
         return date;
     }
 
-    public LocalTime getTime() {
+    public ReservationTime getTime() {
         return time;
     }
 }

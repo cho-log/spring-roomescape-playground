@@ -12,25 +12,25 @@ import org.springframework.web.bind.annotation.RestController;
 import roomescape.domain.Reservation;
 import roomescape.dto.ReservationRequest;
 import roomescape.dto.ReservationResponse;
-import roomescape.repository.ReservationRepository;
+import roomescape.service.ReservationService;
 
 @RestController
 public class ReservationController {
-    private final ReservationRepository reservationRepository;
+    private final ReservationService reservationService;
 
-    public ReservationController(ReservationRepository reservationRepository) {
-        this.reservationRepository = reservationRepository;
+    public ReservationController(ReservationService reservationService) {
+        this.reservationService = reservationService;
+
     }
 
     @GetMapping("/reservations")
     public List<ReservationResponse> getReservations() {
-        return ReservationResponse.fromList(reservationRepository.findAll());
+        return ReservationResponse.fromList(reservationService.findAll());
     }
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationResponse> createReservation(@RequestBody ReservationRequest request) {
-        Reservation reservation = new Reservation(null, request.name(), request.date(), request.time());
-        Reservation saved = reservationRepository.save(reservation);
+        Reservation saved = reservationService.create(request);
         return ResponseEntity.created(URI.create("/reservations/" + saved.getId()))
                 .body(ReservationResponse.from(saved));
     }
@@ -38,8 +38,7 @@ public class ReservationController {
 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable("id") Long id) {
-        reservationRepository.deleteById(id);
+        reservationService.delete(id);
         return ResponseEntity.noContent().build();
     }
-
 }
